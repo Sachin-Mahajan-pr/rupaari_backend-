@@ -1,4 +1,5 @@
 """Tests for Idempotency-Key enforcement and replay prevention."""
+
 import pytest
 from rest_framework import status
 from rest_framework.test import APIClient
@@ -23,7 +24,9 @@ def test_idempotency_key_replay_and_hash_mismatch():
         weight_g=800,
         status=ProductStatus.LIVE,
     )
-    var = Variant.objects.create(product=prod, sku="IDEM-SKU-1", color_name="Red", mrp_paise=4000000, price_paise=3500000)
+    var = Variant.objects.create(
+        product=prod, sku="IDEM-SKU-1", color_name="Red", mrp_paise=4000000, price_paise=3500000
+    )
     Inventory.objects.create(variant=var, on_hand=5, reserved=0)
 
     # 1. Setup bag
@@ -69,4 +72,3 @@ def test_idempotency_key_replay_and_hash_mismatch():
     resp3 = client.post("/api/v1/checkout/start", modified_payload, format="json", **headers)
     assert resp3.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
     assert resp3.data["code"] == "idempotency_conflict"
-

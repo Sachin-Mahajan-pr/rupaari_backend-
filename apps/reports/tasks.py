@@ -1,4 +1,5 @@
 """Celery scheduled tasks for executive sales reports and GST summaries."""
+
 import logging
 
 from celery import shared_task
@@ -15,7 +16,9 @@ def send_morning_reports():
     summary = get_dashboard_summary()
     logger.info(
         "Executive Morning Report: Sales ₹%s | To Pack: %d | Low Stock: %d",
-        summary["today_sales_rupees"], summary["to_pack_count"], summary["low_stock_count"],
+        summary["today_sales_rupees"],
+        summary["to_pack_count"],
+        summary["low_stock_count"],
     )
     return summary
 
@@ -35,6 +38,10 @@ def monthly_gst_summary():
     year = now.year - 1 if now.month == 1 else now.year
 
     summary = generate_gst_monthly_summary(year, prev_month)
-    logger.info("Monthly GST Summary for %s: Taxable ₹%s | GST ₹%s", summary["period"], summary["taxable_sales_rupees"], summary["total_gst_rupees"])
+    logger.info(
+        "Monthly GST Summary for %s: Taxable ₹%s | GST ₹%s",
+        summary["period"],
+        summary["taxable_sales_rupees"],
+        summary["total_gst_rupees"],
+    )
     return summary
-

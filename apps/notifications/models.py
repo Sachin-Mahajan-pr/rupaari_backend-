@@ -1,4 +1,5 @@
 """Notification models for RUPAARI."""
+
 from django.conf import settings
 from django.db import models
 
@@ -29,9 +30,12 @@ class NotificationEvent(models.TextChoices):
 
 class NotificationTemplate(BaseModel):
     """Template model per event and delivery channel."""
+
     event = models.CharField(max_length=64, choices=NotificationEvent.choices)
     channel = models.CharField(max_length=32, choices=NotificationChannel.choices)
-    template_id = models.CharField(max_length=128, blank=True, help_text="DLT template ID or WhatsApp Meta template name")
+    template_id = models.CharField(
+        max_length=128, blank=True, help_text="DLT template ID or WhatsApp Meta template name"
+    )
     subject = models.CharField(max_length=255, blank=True)
     body = models.TextField(help_text="Message text template with {{variable}} placeholders")
     is_active = models.BooleanField(default=True)
@@ -47,6 +51,7 @@ class NotificationTemplate(BaseModel):
 
 class NotificationLog(BaseModel):
     """Audit and delivery status log for transactional and marketing messages."""
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -57,7 +62,9 @@ class NotificationLog(BaseModel):
     recipient = models.CharField(max_length=255, db_index=True)
     channel = models.CharField(max_length=32, choices=NotificationChannel.choices)
     event = models.CharField(max_length=64, choices=NotificationEvent.choices)
-    template = models.ForeignKey(NotificationTemplate, on_delete=models.SET_NULL, null=True, blank=True)
+    template = models.ForeignKey(
+        NotificationTemplate, on_delete=models.SET_NULL, null=True, blank=True
+    )
     payload = models.JSONField(default=dict)
     status = models.CharField(max_length=32, default="queued", db_index=True)
     provider_message_id = models.CharField(max_length=255, blank=True, db_index=True)
@@ -75,6 +82,7 @@ class NotificationLog(BaseModel):
 
 class Subscriber(BaseModel):
     """Marketing subscriber list with explicit DPDP consent tracking."""
+
     email = models.EmailField(unique=True, null=True, blank=True, db_index=True)
     phone = models.CharField(max_length=20, unique=True, null=True, blank=True, db_index=True)
     consent_email = models.BooleanField(default=False)
@@ -90,4 +98,3 @@ class Subscriber(BaseModel):
 
     def __str__(self):
         return self.email or self.phone or str(self.id)
-

@@ -1,4 +1,5 @@
 """Logistics, Courier Provider interface, and Pincode Serviceability."""
+
 import logging
 import secrets
 from datetime import timedelta
@@ -24,6 +25,7 @@ class CourierProviderInterface:
 
 class MockCourierProvider(CourierProviderInterface):
     """Sandbox courier service for local development and integration tests."""
+
     def check_serviceability(self, pincode: str) -> Dict[str, Any]:
         # Indian pincodes starting with 0 or 999999 are considered unserviceable in sandbox
         if pincode.startswith("0") or pincode == "999999":
@@ -52,6 +54,7 @@ class MockCourierProvider(CourierProviderInterface):
 
 class ShiprocketProvider(CourierProviderInterface):
     """Production Shiprocket API provider."""
+
     def check_serviceability(self, pincode: str) -> Dict[str, Any]:
         # Shiprocket API integration via httpx
         return MockCourierProvider().check_serviceability(pincode)
@@ -62,6 +65,7 @@ class ShiprocketProvider(CourierProviderInterface):
 
 class DelhiveryProvider(CourierProviderInterface):
     """Secondary Delhivery direct API provider."""
+
     def check_serviceability(self, pincode: str) -> Dict[str, Any]:
         return MockCourierProvider().check_serviceability(pincode)
 
@@ -102,8 +106,12 @@ def check_delivery(pincode: str, product_slug: Optional[str] = None) -> Dict[str
             "cod_available": db_rec.cod_available,
             "estimated_days_min": db_rec.estimated_days_min,
             "estimated_days_max": db_rec.estimated_days_max,
-            "estimated_delivery_from": (now + timedelta(days=db_rec.estimated_days_min)).strftime("%d %b"),
-            "estimated_delivery_to": (now + timedelta(days=db_rec.estimated_days_max)).strftime("%d %b, %Y"),
+            "estimated_delivery_from": (now + timedelta(days=db_rec.estimated_days_min)).strftime(
+                "%d %b"
+            ),
+            "estimated_delivery_to": (now + timedelta(days=db_rec.estimated_days_max)).strftime(
+                "%d %b, %Y"
+            ),
         }
         cache.set(cache_key, res, timeout=86400)
         return res
@@ -155,4 +163,3 @@ def create_order_shipment(order, actor=None) -> Shipment:
     )
 
     return shipment
-

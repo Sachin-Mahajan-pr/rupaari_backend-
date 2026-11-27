@@ -1,4 +1,5 @@
 """Regression tests for critical security and business-logic fixes."""
+
 from datetime import timedelta
 
 import pytest
@@ -21,18 +22,26 @@ def test_cancelling_confirmed_order_restores_one_of_one_stock():
     """Cancelling a CONFIRMED order must restore on_hand back to 1."""
     variant = VariantFactory(price_paise=2800000)
     inv = Inventory.objects.create(variant=variant, on_hand=1, reserved=0)
-    order = OrderFactory(status=OrderStatus.PENDING_PAYMENT, payment_status=PaymentStatus.UNPAID, total=2800000)
-    OrderItem.objects.create(order=order, variant=variant, sku=variant.sku, qty=1, unit_price=2800000)
+    order = OrderFactory(
+        status=OrderStatus.PENDING_PAYMENT, payment_status=PaymentStatus.UNPAID, total=2800000
+    )
+    OrderItem.objects.create(
+        order=order, variant=variant, sku=variant.sku, qty=1, unit_price=2800000
+    )
     reserve_stock(variant_id=str(variant.id), qty=1, order=order)
 
     # Confirm order -> commits sale (on_hand=0, reserved=0)
-    transition_order_status(order=order, to_status=OrderStatus.CONFIRMED, actor_type="system", actor="test")
+    transition_order_status(
+        order=order, to_status=OrderStatus.CONFIRMED, actor_type="system", actor="test"
+    )
     inv.refresh_from_db()
     assert inv.on_hand == 0
     assert inv.reserved == 0
 
     # Cancel confirmed order -> must restock on_hand back to 1
-    transition_order_status(order=order, to_status=OrderStatus.CANCELLED, actor_type="customer", actor="test")
+    transition_order_status(
+        order=order, to_status=OrderStatus.CANCELLED, actor_type="customer", actor="test"
+    )
     inv.refresh_from_db()
     assert inv.on_hand == 1
     assert inv.reserved == 0
@@ -72,14 +81,18 @@ def test_order_track_rejects_partial_phone_substring():
     order = OrderFactory(guest_phone="+919840555666", guest_email="meera@example.com")
 
     # Partial substring bypass attempt -> must return 403
-    resp_partial = client.get(f"/api/v1/orders/track?order_no={order.order_no}&phone_or_email=%2B91")
+    resp_partial = client.get(
+        f"/api/v1/orders/track?order_no={order.order_no}&phone_or_email=%2B91"
+    )
     assert resp_partial.status_code == status.HTTP_403_FORBIDDEN
 
     resp_digit = client.get(f"/api/v1/orders/track?order_no={order.order_no}&phone_or_email=9")
     assert resp_digit.status_code == status.HTTP_403_FORBIDDEN
 
     # Full 10-digit phone -> must return 200
-    resp_ok = client.get(f"/api/v1/orders/track?order_no={order.order_no}&phone_or_email=9840555666")
+    resp_ok = client.get(
+        f"/api/v1/orders/track?order_no={order.order_no}&phone_or_email=9840555666"
+    )
     assert resp_ok.status_code == status.HTTP_200_OK
 
 
@@ -115,7 +128,9 @@ def test_return_window_measured_from_delivery_not_placement():
         status=OrderStatus.DELIVERED,
         placed_at=timezone.now() - timedelta(days=12),
     )
-    item = OrderItem.objects.create(order=order, variant=variant, sku=variant.sku, qty=1, unit_price=2000000)
+    item = OrderItem.objects.create(
+        order=order, variant=variant, sku=variant.sku, qty=1, unit_price=2000000
+    )
 
     # Create DELIVERED event 2 days ago
     ev = OrderEvent.objects.create(

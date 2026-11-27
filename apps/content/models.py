@@ -1,4 +1,5 @@
 """Wagtail CMS page models for RUPAARI story-led content and journal."""
+
 from django.db import models
 from wagtail.admin.panels import FieldPanel, MultiFieldPanel
 from wagtail.fields import RichTextField
@@ -12,6 +13,7 @@ class HeroMediaType(models.TextChoices):
 
 class HomePage(Page):
     """Home page editorial banners and brand narrative structure."""
+
     hero_headline = models.CharField(max_length=255, default="Rediscover Yourself.")
     hero_tagline = models.CharField(max_length=255, default="Handcrafted South Indian Silk Sarees")
     hero_cta_text = models.CharField(max_length=64, default="Explore Sarees")
@@ -41,7 +43,9 @@ class HomePage(Page):
         default="",
         help_text="Direct CDN / Cloudflare Stream / MP4 video stream URL",
     )
-    brand_story_snippet = models.TextField(default="Same roots. New dreams. Tradition is the foundation, not the limit.")
+    brand_story_snippet = models.TextField(
+        default="Same roots. New dreams. Tradition is the foundation, not the limit."
+    )
 
     content_panels = Page.content_panels + [
         MultiFieldPanel(
@@ -65,6 +69,7 @@ class HomePage(Page):
 
 class StoryPage(Page):
     """'Our Story' heritage narrative page."""
+
     subtitle = models.CharField(max_length=255, default="Where Heritage Meets the Modern")
     body = RichTextField()
     hero_image = models.ForeignKey(
@@ -84,6 +89,7 @@ class StoryPage(Page):
 
 class CraftPage(Page):
     """'Our Craft' page documenting looms, weavers, and authentic zari."""
+
     subtitle = models.CharField(max_length=255, default="Crafted with Intention")
     body = RichTextField()
 
@@ -95,7 +101,10 @@ class CraftPage(Page):
 
 class JournalIndexPage(Page):
     """Listing page for 'Stories Beyond the Saree' editorial journal."""
-    intro = models.TextField(blank=True, default="Stories of silk, handloom heritage, and timeless grace.")
+
+    intro = models.TextField(
+        blank=True, default="Stories of silk, handloom heritage, and timeless grace."
+    )
 
     content_panels = Page.content_panels + [
         FieldPanel("intro"),
@@ -106,6 +115,7 @@ class JournalIndexPage(Page):
 
 class JournalPostPage(Page):
     """Individual journal post for SEO and customer engagement."""
+
     published_date = models.DateField(auto_now_add=True)
     author_name = models.CharField(max_length=120, default="RUPAARI Editorial")
     reading_time_minutes = models.PositiveIntegerField(default=5)
@@ -132,9 +142,9 @@ class JournalPostPage(Page):
 
 class PolicyPage(Page):
     """Policy and trust pages (Shipping, Returns, Care Guide, Authenticity Promise)."""
+
     body = RichTextField()
 
     content_panels = Page.content_panels + [
         FieldPanel("body"),
     ]
-

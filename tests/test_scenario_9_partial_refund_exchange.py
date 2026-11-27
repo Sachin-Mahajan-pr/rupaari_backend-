@@ -1,6 +1,7 @@
 """Critical Test Scenario 9:
 Partial refund on an exchange with a price difference.
 """
+
 import pytest
 
 from apps.orders.models import OrderItem, OrderStatus, PaymentStatus
@@ -13,8 +14,12 @@ from tests.factories import OrderFactory, VariantFactory
 @pytest.mark.django_db(transaction=True)
 def test_partial_refund_on_exchange_price_difference():
     variant_original = VariantFactory(price_paise=4000000)
-    order = OrderFactory(total=4000000, status=OrderStatus.DELIVERED, payment_status=PaymentStatus.CAPTURED)
-    item = OrderItem.objects.create(order=order, variant=variant_original, sku=variant_original.sku, qty=1, unit_price=4000000)
+    order = OrderFactory(
+        total=4000000, status=OrderStatus.DELIVERED, payment_status=PaymentStatus.CAPTURED
+    )
+    item = OrderItem.objects.create(
+        order=order, variant=variant_original, sku=variant_original.sku, qty=1, unit_price=4000000
+    )
 
     # Recorded captured payment
     payment = Payment.objects.create(
@@ -49,4 +54,3 @@ def test_partial_refund_on_exchange_price_difference():
     order.refresh_from_db()
     assert order.payment_status == PaymentStatus.PARTIALLY_REFUNDED
     assert refund.payment == payment
-

@@ -1,4 +1,5 @@
 """API integration tests for Storefront endpoints."""
+
 import pytest
 from rest_framework import status
 from rest_framework.test import APIClient
@@ -19,6 +20,7 @@ def test_health_check_endpoint():
 @pytest.mark.django_db
 def test_auth_otp_request_and_verify():
     from django.core.cache import cache
+
     cache.clear()
     client = APIClient()
     phone = "+919840112233"
@@ -39,7 +41,9 @@ def test_auth_otp_request_and_verify():
     assert "access_token" in verify_resp.cookies
 
     # Refresh JWT token
-    refresh_resp = client.post("/api/v1/auth/token/refresh", {"refresh": verify_resp.data["refresh"]})
+    refresh_resp = client.post(
+        "/api/v1/auth/token/refresh", {"refresh": verify_resp.data["refresh"]}
+    )
     assert refresh_resp.status_code == status.HTTP_200_OK
     assert "access" in refresh_resp.data
     assert "refresh" in refresh_resp.data
@@ -104,7 +108,13 @@ def test_search_and_suggest_endpoints():
         weight_g=820,
         status=ProductStatus.LIVE,
     )
-    var = Variant.objects.create(product=prod, sku="SKU-SRCH-1", color_name="Ruby Red", mrp_paise=4000000, price_paise=3500000)
+    var = Variant.objects.create(
+        product=prod,
+        sku="SKU-SRCH-1",
+        color_name="Ruby Red",
+        mrp_paise=4000000,
+        price_paise=3500000,
+    )
     Inventory.objects.create(variant=var, on_hand=1)
 
     # Search with synonym "Kanchipuram"
@@ -133,11 +143,15 @@ def test_bag_operations_and_delivery_check():
         weight_g=500,
         status=ProductStatus.LIVE,
     )
-    var = Variant.objects.create(product=prod, sku="SKU-MYS-BAG", color_name="Blue", mrp_paise=2000000, price_paise=1800000)
+    var = Variant.objects.create(
+        product=prod, sku="SKU-MYS-BAG", color_name="Blue", mrp_paise=2000000, price_paise=1800000
+    )
     Inventory.objects.create(variant=var, on_hand=3)
 
     # Add item to bag
-    add_resp = client.post("/api/v1/bag/items", {"variant_id": str(var.id), "qty": 1, "gift_wrap": True})
+    add_resp = client.post(
+        "/api/v1/bag/items", {"variant_id": str(var.id), "qty": 1, "gift_wrap": True}
+    )
     assert add_resp.status_code == status.HTTP_201_CREATED
     assert len(add_resp.data["items"]) == 1
 
@@ -244,5 +258,3 @@ def test_wagtail_headless_cms_endpoints():
     post_resp = client.get("/api/v1/content/journal/legend-of-kanchipuram")
     assert post_resp.status_code == status.HTTP_200_OK
     assert post_resp.data["title"] == "The Living Legend of Kanchipuram Korvai"
-
-

@@ -1,6 +1,7 @@
 """Critical Test Scenario 10:
 A staff user tries an action without permission (role-based security).
 """
+
 import pytest
 from django.contrib.auth.models import Group
 from rest_framework import status
@@ -29,4 +30,3 @@ def test_support_staff_cannot_authorize_payment_refunds():
     # Verify user does not have Owner group
     assert not support_user.groups.filter(name="Owner").exists()
     assert not support_user.is_superuser
-

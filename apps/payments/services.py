@@ -1,6 +1,7 @@
 """Authoritative Payments, Gateway Provider, Signature Verification, and Webhook processing.
 Implements Non-Negotiable Rule 5 (Never trust browser, signature/webhook verification, idempotency).
 """
+
 import hashlib
 import hmac
 import json
@@ -33,6 +34,7 @@ class PaymentGatewayInterface:
 
 class MockRazorpayGateway(PaymentGatewayInterface):
     """Sandbox gateway simulating Razorpay without requiring production credentials."""
+
     def create_order(self, order: Order) -> Dict[str, Any]:
         simulated_id = f"order_mock_{order.order_no.replace('-', '_')}_{secrets.randbelow(1000)}"
         return {
@@ -64,9 +66,11 @@ class MockRazorpayGateway(PaymentGatewayInterface):
 
 class RazorpayGateway(PaymentGatewayInterface):
     """Production Razorpay Gateway using official SDK."""
+
     def __init__(self):
         try:
             import razorpay
+
             self.client = razorpay.Client(
                 auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET)
             )
@@ -88,11 +92,13 @@ class RazorpayGateway(PaymentGatewayInterface):
         if not self.client:
             return MockRazorpayGateway().verify_signature(order_id, payment_id, signature)
         try:
-            self.client.utility.verify_payment_signature({
-                "razorpay_order_id": order_id,
-                "razorpay_payment_id": payment_id,
-                "razorpay_signature": signature,
-            })
+            self.client.utility.verify_payment_signature(
+                {
+                    "razorpay_order_id": order_id,
+                    "razorpay_payment_id": payment_id,
+                    "razorpay_signature": signature,
+                }
+            )
             return True
         except Exception as e:
             logger.warning("Razorpay signature verification rejected: %s", e)
@@ -101,7 +107,9 @@ class RazorpayGateway(PaymentGatewayInterface):
     def refund(self, payment_id: str, amount_paise: int, notes: str) -> Dict[str, Any]:
         if not self.client:
             return MockRazorpayGateway().refund(payment_id, amount_paise, notes)
-        return self.client.payment.refund(payment_id, {"amount": amount_paise, "notes": {"reason": notes}})
+        return self.client.payment.refund(
+            payment_id, {"amount": amount_paise, "notes": {"reason": notes}}
+        )
 
 
 def get_payment_gateway() -> PaymentGatewayInterface:
@@ -190,7 +198,10 @@ def verify_and_capture_payment(
 
     # 3. Handle Late Payment arriving after reservation expired
     if order.status == OrderStatus.EXPIRED:
-        logger.info("Late payment for expired order %s. Checking if pieces still available...", order.order_no)
+        logger.info(
+            "Late payment for expired order %s. Checking if pieces still available...",
+            order.order_no,
+        )
         can_reclaim = True
         for item in order.items.all():
             inv = getattr(item.variant, "inventory", None)
@@ -206,8 +217,13 @@ def verify_and_capture_payment(
             order.save(update_fields=["status"])
         else:
             # Saree was bought by someone else in the meantime -> Auto-refund!
-            logger.warning("Saree no longer free for expired order %s. Triggering automatic refund.", order.order_no)
-            gateway.refund(provider_payment_id, order.total, "Late payment after piece sold to another buyer")
+            logger.warning(
+                "Saree no longer free for expired order %s. Triggering automatic refund.",
+                order.order_no,
+            )
+            gateway.refund(
+                provider_payment_id, order.total, "Late payment after piece sold to another buyer"
+            )
             Payment.objects.create(
                 order=order,
                 provider_order_id=provider_order_id,
@@ -216,7 +232,10 @@ def verify_and_capture_payment(
                 status=PaymentRecordStatus.REFUNDED,
                 signature_verified=True,
             )
-            return {"status": "auto_refunded", "message": "Piece was sold to another customer while checkout expired. Refund initiated."}
+            return {
+                "status": "auto_refunded",
+                "message": "Piece was sold to another customer while checkout expired. Refund initiated.",
+            }
 
     # 4. Record Payment as Captured
     payment, _ = Payment.objects.update_or_create(
@@ -272,7 +291,11 @@ def process_razorpay_webhook_payload(payload_bytes: bytes, signature: str) -> Di
         provider_order_id = payment_entity.get("order_id")
         amount = payment_entity.get("amount")
 
-        payment = Payment.objects.filter(provider_order_id=provider_order_id).select_related("order").first()
+        payment = (
+            Payment.objects.filter(provider_order_id=provider_order_id)
+            .select_related("order")
+            .first()
+        )
         if not payment:
             logger.warning("Webhook received for unknown provider_order_id: %s", provider_order_id)
             return {"status": "ignored_unknown_order"}
@@ -280,7 +303,12 @@ def process_razorpay_webhook_payload(payload_bytes: bytes, signature: str) -> Di
         order = payment.order
         # Verify amount matches
         if amount and amount != order.total:
-            logger.error("Webhook amount mismatch for order %s: gateway %s vs order %s", order.order_no, amount, order.total)
+            logger.error(
+                "Webhook amount mismatch for order %s: gateway %s vs order %s",
+                order.order_no,
+                amount,
+                order.total,
+            )
             return {"status": "amount_mismatch"}
 
         # Perform idempotent confirmation (webhook HMAC signature already verified above)
@@ -296,7 +324,9 @@ def process_razorpay_webhook_payload(payload_bytes: bytes, signature: str) -> Di
 
 
 @transaction.atomic
-def initiate_order_refund(order: Order, amount: Optional[int] = None, return_request=None, reason: str = "") -> Refund:
+def initiate_order_refund(
+    order: Order, amount: Optional[int] = None, return_request=None, reason: str = ""
+) -> Refund:
     """Dispatches a refund request to gateway and records Refund ledger row."""
     payment = order.payments.filter(status=PaymentRecordStatus.CAPTURED).first()
     if not payment:

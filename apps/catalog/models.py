@@ -1,4 +1,5 @@
 """Catalog models: Collections, Products, Variants, and Media for RUPAARI."""
+
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.text import slugify
@@ -9,9 +10,12 @@ from apps.core.models import BaseModel
 
 class Collection(BaseModel):
     """Saree collections (e.g. Kanjivaram Heritage, Mysore Silk, Bridal Edit)."""
+
     slug = models.SlugField(max_length=120, unique=True)
     title = models.CharField(max_length=255)
-    story = models.TextField(blank=True, help_text="Editorial narrative describing the weave heritage")
+    story = models.TextField(
+        blank=True, help_text="Editorial narrative describing the weave heritage"
+    )
     hero_media = models.ImageField(upload_to="collections/", blank=True, null=True)
     sort_order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
@@ -157,6 +161,7 @@ class StockModel(models.TextChoices):
 
 class Product(BaseModel):
     """The master product model supporting Saree Heritage and Ready-to-Wear Kurtis."""
+
     product_type = models.CharField(
         max_length=32,
         choices=ProductType.choices,
@@ -166,7 +171,9 @@ class Product(BaseModel):
     )
     slug = models.SlugField(max_length=255, unique=True)
     title = models.CharField(max_length=255, db_index=True)
-    short_line = models.CharField(max_length=255, help_text="One poetic sentence capturing the essence")
+    short_line = models.CharField(
+        max_length=255, help_text="One poetic sentence capturing the essence"
+    )
     description = models.TextField()
     story = models.TextField(help_text="Artisan story, loom history, and motif meanings")
 
@@ -180,13 +187,42 @@ class Product(BaseModel):
         db_index=True,
         help_text="Primary fabric category for filter navigation",
     )
-    weave = models.CharField(max_length=100, blank=True, default="", db_index=True, help_text="e.g. Kanjivaram Korvai, Mysore Crepe, Pochampally Ikat")
-    region = models.CharField(max_length=100, blank=True, default="", db_index=True, help_text="e.g. Kanchipuram, Mysore, Pochampally, Gadwal, Kerala")
-    zari_type = models.CharField(max_length=32, choices=ZariType.choices, blank=True, default=ZariType.REAL)
-    border = models.CharField(max_length=255, blank=True, default="", help_text="e.g. Temple border, contrast korvai border")
-    pallu = models.CharField(max_length=255, blank=True, default="", help_text="e.g. Heavy zari pallu with floral jaal")
-    motifs = models.CharField(max_length=255, blank=True, default="", help_text="e.g. Mayil (Peacock), Rudraksham, Chakram, Yali")
-    occasions = models.JSONField(default=list, help_text="List of occasions: wedding, bridal, festive, puja, daily_wear, office_wear")
+    weave = models.CharField(
+        max_length=100,
+        blank=True,
+        default="",
+        db_index=True,
+        help_text="e.g. Kanjivaram Korvai, Mysore Crepe, Pochampally Ikat",
+    )
+    region = models.CharField(
+        max_length=100,
+        blank=True,
+        default="",
+        db_index=True,
+        help_text="e.g. Kanchipuram, Mysore, Pochampally, Gadwal, Kerala",
+    )
+    zari_type = models.CharField(
+        max_length=32, choices=ZariType.choices, blank=True, default=ZariType.REAL
+    )
+    border = models.CharField(
+        max_length=255,
+        blank=True,
+        default="",
+        help_text="e.g. Temple border, contrast korvai border",
+    )
+    pallu = models.CharField(
+        max_length=255, blank=True, default="", help_text="e.g. Heavy zari pallu with floral jaal"
+    )
+    motifs = models.CharField(
+        max_length=255,
+        blank=True,
+        default="",
+        help_text="e.g. Mayil (Peacock), Rudraksham, Chakram, Yali",
+    )
+    occasions = models.JSONField(
+        default=list,
+        help_text="List of occasions: wedding, bridal, festive, puja, daily_wear, office_wear",
+    )
 
     # Kurti & Ready-to-Wear Design Attributes
     style = models.CharField(
@@ -230,25 +266,67 @@ class Product(BaseModel):
     # Dimensions & drape
     primary_color = models.CharField(max_length=64, db_index=True)
     secondary_color = models.CharField(max_length=64, blank=True, default="")
-    weight_g = models.PositiveIntegerField(null=True, blank=True, help_text="Weight in grams, e.g. 750 for sarees, 300 for kurtis")
-    length_m = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True, default=6.20, help_text="Saree length in meters")
-    width_m = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True, default=1.20, help_text="Saree width in meters")
+    weight_g = models.PositiveIntegerField(
+        null=True, blank=True, help_text="Weight in grams, e.g. 750 for sarees, 300 for kurtis"
+    )
+    length_m = models.DecimalField(
+        max_digits=4,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        default=6.20,
+        help_text="Saree length in meters",
+    )
+    width_m = models.DecimalField(
+        max_digits=4,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        default=1.20,
+        help_text="Saree width in meters",
+    )
     blouse_included = models.BooleanField(default=True)
-    blouse_length_m = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True, default=0.80, help_text="Blouse piece length in meters")
-    care = models.TextField(default="Dry clean only. Store wrapped in pure unbleached muslin/cotton cloth. Change folds every 4-6 months.")
+    blouse_length_m = models.DecimalField(
+        max_digits=4,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        default=0.80,
+        help_text="Blouse piece length in meters",
+    )
+    care = models.TextField(
+        default="Dry clean only. Store wrapped in pure unbleached muslin/cotton cloth. Change folds every 4-6 months."
+    )
 
     # Authenticity & Craft marks
     silk_mark = models.BooleanField(default=True, help_text="Silk Mark certified pure natural silk")
-    handloom_mark = models.BooleanField(default=True, help_text="Handloom Mark certified authentic handwoven craft")
-    gi_tag = models.BooleanField(default=False, help_text="Geographical Indication (GI) certified cluster")
-    weaver_cluster = models.CharField(max_length=255, blank=True, default="", help_text="e.g. Pillaiyarpalayam Weaver Cooperative, Kanchipuram")
-    loom_number = models.CharField(max_length=64, blank=True, default="", help_text="Individual master loom or weaver batch ID")
+    handloom_mark = models.BooleanField(
+        default=True, help_text="Handloom Mark certified authentic handwoven craft"
+    )
+    gi_tag = models.BooleanField(
+        default=False, help_text="Geographical Indication (GI) certified cluster"
+    )
+    weaver_cluster = models.CharField(
+        max_length=255,
+        blank=True,
+        default="",
+        help_text="e.g. Pillaiyarpalayam Weaver Cooperative, Kanchipuram",
+    )
+    loom_number = models.CharField(
+        max_length=64, blank=True, default="", help_text="Individual master loom or weaver batch ID"
+    )
     authenticity_certificate = models.BooleanField(default=True)
 
     # Commercial & Lifecycle
-    status = models.CharField(max_length=20, choices=ProductStatus.choices, default=ProductStatus.DRAFT, db_index=True)
-    stock_model = models.CharField(max_length=20, choices=StockModel.choices, default=StockModel.ONE_OF_ONE)
-    lead_time_days = models.PositiveIntegerField(default=0, help_text="Lead time in days for made-to-order sarees")
+    status = models.CharField(
+        max_length=20, choices=ProductStatus.choices, default=ProductStatus.DRAFT, db_index=True
+    )
+    stock_model = models.CharField(
+        max_length=20, choices=StockModel.choices, default=StockModel.ONE_OF_ONE
+    )
+    lead_time_days = models.PositiveIntegerField(
+        default=0, help_text="Lead time in days for made-to-order sarees"
+    )
 
     # SEO fields
     seo_title = models.CharField(max_length=255, blank=True, default="")
@@ -256,7 +334,9 @@ class Product(BaseModel):
     seo_keywords = models.CharField(max_length=255, blank=True, default="")
 
     # Collections M2M
-    collections = models.ManyToManyField(Collection, through="ProductCollection", related_name="products", blank=True)
+    collections = models.ManyToManyField(
+        Collection, through="ProductCollection", related_name="products", blank=True
+    )
 
     history = HistoricalRecords()
 
@@ -281,26 +361,42 @@ class Product(BaseModel):
                 raise ValidationError({"title": "Live products must have a title."})
             if self.product_type == ProductType.SAREE:
                 if not self.weight_g or self.weight_g <= 0:
-                    raise ValidationError({"weight_g": "Live sarees must specify physical weight in grams."})
+                    raise ValidationError(
+                        {"weight_g": "Live sarees must specify physical weight in grams."}
+                    )
             elif self.product_type == ProductType.KURTI:
                 if not self.fabric and not self.fabric_category:
-                    raise ValidationError({"fabric": "Live kurtis must specify fabric or fabric category."})
+                    raise ValidationError(
+                        {"fabric": "Live kurtis must specify fabric or fabric category."}
+                    )
 
             # Check variants and price
             if self.pk:
                 variants = self.variants.all()
                 if not variants.exists():
-                    raise ValidationError({"status": "A product cannot go Live without at least one variant."})
+                    raise ValidationError(
+                        {"status": "A product cannot go Live without at least one variant."}
+                    )
                 if any(v.price_paise <= 0 for v in variants):
-                    raise ValidationError({"status": "All variants must have a valid selling price > 0."})
+                    raise ValidationError(
+                        {"status": "All variants must have a valid selling price > 0."}
+                    )
 
                 # Check media (must have >= 4 images with alt_text)
                 media_count = self.media.filter(type="image").count()
                 if media_count < 4:
-                    raise ValidationError({"status": f"A product requires at least 4 photos before publishing live (currently {media_count})."})
-                missing_alt = self.media.filter(models.Q(alt_text__isnull=True) | models.Q(alt_text="")).count()
+                    raise ValidationError(
+                        {
+                            "status": f"A product requires at least 4 photos before publishing live (currently {media_count})."
+                        }
+                    )
+                missing_alt = self.media.filter(
+                    models.Q(alt_text__isnull=True) | models.Q(alt_text="")
+                ).count()
                 if missing_alt > 0:
-                    raise ValidationError({"status": f"{missing_alt} image(s) are missing required alt text."})
+                    raise ValidationError(
+                        {"status": f"{missing_alt} image(s) are missing required alt text."}
+                    )
 
                 # Check stock for ready stock items
                 if self.stock_model != StockModel.MADE_TO_ORDER:
@@ -309,7 +405,11 @@ class Product(BaseModel):
                         for v in variants
                     )
                     if not has_stock:
-                        raise ValidationError({"status": "Cannot publish live: ready stock items must have inventory on hand > 0."})
+                        raise ValidationError(
+                            {
+                                "status": "Cannot publish live: ready stock items must have inventory on hand > 0."
+                            }
+                        )
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -319,8 +419,13 @@ class Product(BaseModel):
 
 class ProductCollection(BaseModel):
     """Ordered M2M association between Product and Collection."""
-    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="collection_memberships")
-    collection = models.ForeignKey(Collection, on_delete=models.CASCADE, related_name="product_memberships")
+
+    product = models.ForeignKey(
+        Product, on_delete=models.CASCADE, related_name="collection_memberships"
+    )
+    collection = models.ForeignKey(
+        Collection, on_delete=models.CASCADE, related_name="product_memberships"
+    )
     position = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -351,7 +456,6 @@ COLOR_HEX_MAP = {
     "brick red": "#CB4154",
     "rosewood": "#65000B",
     "oxblood": "#4A0404",
-
     # Pinks & Magentas
     "pink": "#EC4899",
     "pastel pink": "#F8BBD0",
@@ -367,13 +471,12 @@ COLOR_HEX_MAP = {
     "coral": "#F87171",
     "peach": "#FFDAB9",
     "salmon": "#FA8072",
-
     # Blues & Indigos
     "blue": "#1E3A8A",
     "indigo": "#1A365D",
     "navy": "#0F172A",
     "peacock blue": "#0E7490",
-    "peacock": "#0E7490" ,
+    "peacock": "#0E7490",
     "royal blue": "#1D4ED8",
     "sky blue": "#38BDF8",
     "baby blue": "#89CFF0",
@@ -389,7 +492,6 @@ COLOR_HEX_MAP = {
     "teal": "#008080",
     "cyan": "#00FFFF",
     "aqua": "#00FFFF",
-
     # Greens & Olives
     "green": "#15803D",
     "emerald": "#0F5132",
@@ -410,7 +512,6 @@ COLOR_HEX_MAP = {
     "jade": "#00A86B",
     "lime": "#84CC16",
     "chartreuse": "#7FFF00",
-
     # Yellows, Oranges & Golds
     "yellow": "#EAB308",
     "mustard": "#E5A93C",
@@ -432,7 +533,6 @@ COLOR_HEX_MAP = {
     "copper": "#B87333",
     "bronze": "#CD7F32",
     "terracotta": "#E2725B",
-
     # Purples, Violets & Lilacs
     "purple": "#7E22CE",
     "lavender": "#A78BFA",
@@ -445,7 +545,6 @@ COLOR_HEX_MAP = {
     "aubergine": "#3D0735",
     "amethyst": "#9966CC",
     "orchid": "#DA70D6",
-
     # Neutrals, Whites, Creams & Browns
     "white": "#FFFFFF",
     "pure white": "#FFFFFF",
@@ -492,6 +591,7 @@ def resolve_color_hex(color_name: str, default: str = "#5A1520") -> str:
 
 class Variant(BaseModel):
     """SKU-level variant representing a purchasable unit (Saree piece or Kurti size)."""
+
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="variants")
     sku = models.CharField(max_length=64, unique=True, db_index=True)
     color_name = models.CharField(max_length=64)
@@ -511,8 +611,15 @@ class Variant(BaseModel):
     )
     mrp_paise = models.PositiveIntegerField(help_text="Maximum Retail Price in paise")
     price_paise = models.PositiveIntegerField(help_text="Discounted/Selling price in paise")
-    gst_rate = models.DecimalField(max_digits=4, decimal_places=2, default=5.00, help_text="GST percentage rate, e.g. 5.00 or 12.00")
-    hsn_code = models.CharField(max_length=32, default="5007", help_text="HSN code: 5007 for sarees, 6204 for kurtis")
+    gst_rate = models.DecimalField(
+        max_digits=4,
+        decimal_places=2,
+        default=5.00,
+        help_text="GST percentage rate, e.g. 5.00 or 12.00",
+    )
+    hsn_code = models.CharField(
+        max_length=32, default="5007", help_text="HSN code: 5007 for sarees, 6204 for kurtis"
+    )
     barcode = models.CharField(max_length=64, blank=True)
 
     history = HistoricalRecords()
@@ -532,7 +639,11 @@ class Variant(BaseModel):
 
     def save(self, *args, **kwargs):
         # Auto-determine HSN and GST for Kurtis
-        if hasattr(self, "product") and self.product and getattr(self.product, "product_type", None) == ProductType.KURTI:
+        if (
+            hasattr(self, "product")
+            and self.product
+            and getattr(self.product, "product_type", None) == ProductType.KURTI
+        ):
             if not self.hsn_code or self.hsn_code == "5007":
                 self.hsn_code = "6204"
             if self.price_paise > 100000:
@@ -562,6 +673,7 @@ class MediaType(models.TextChoices):
 
 class Media(BaseModel):
     """Product photo or video asset with mandatory alt text for accessibility & SEO."""
+
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="media")
     file = models.FileField(upload_to="catalog/media/", blank=True, null=True)
     type = models.CharField(max_length=10, choices=MediaType.choices, default=MediaType.IMAGE)
@@ -572,7 +684,9 @@ class Media(BaseModel):
         db_index=True,
         help_text="Specific color variant tag (e.g. Red, Blue, Indigo) for dynamic gallery and card filter switching",
     )
-    alt_text = models.CharField(max_length=255, help_text="Accessibility & SEO alt text describing the saree detail")
+    alt_text = models.CharField(
+        max_length=255, help_text="Accessibility & SEO alt text describing the saree detail"
+    )
     sort_order = models.PositiveIntegerField(default=0)
     is_primary = models.BooleanField(default=False)
 
@@ -591,5 +705,7 @@ class Media(BaseModel):
     def save(self, *args, **kwargs):
         self.full_clean()
         if self.is_primary:
-            Media.objects.filter(product=self.product, is_primary=True).exclude(pk=self.pk).update(is_primary=False)
+            Media.objects.filter(product=self.product, is_primary=True).exclude(pk=self.pk).update(
+                is_primary=False
+            )
         super().save(*args, **kwargs)

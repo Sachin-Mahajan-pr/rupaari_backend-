@@ -1,4 +1,5 @@
 """URL patterns for authentication and accounts."""
+
 from django.urls import path
 
 from apps.accounts.views import (
@@ -20,6 +21,9 @@ urlpatterns = [
     path("token/refresh", token_refresh_view, name="auth-token-refresh"),
     path("logout", logout_view, name="auth-logout"),
     path("sessions", sessions_list_view, name="auth-sessions-list"),
-    path("sessions/<uuid:session_id>/terminate", session_terminate_view, name="auth-session-terminate"),
+    path(
+        "sessions/<uuid:session_id>/terminate",
+        session_terminate_view,
+        name="auth-session-terminate",
+    ),
 ]
-

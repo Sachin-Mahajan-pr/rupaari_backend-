@@ -1,4 +1,5 @@
 """Core models for RUPAARI."""
+
 import uuid
 
 from django.conf import settings
@@ -28,6 +29,7 @@ class SoftDeleteManager(models.Manager):
 
 class BaseModel(models.Model):
     """Abstract base model with UUID primary key, timestamps, and soft delete."""
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -53,6 +55,7 @@ class BaseModel(models.Model):
 
 class AuditLog(models.Model):
     """Immutable audit log for actor actions across models."""
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     actor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -75,11 +78,14 @@ class AuditLog(models.Model):
         verbose_name_plural = "Audit Logs"
 
     def __str__(self):
-        return f"[{self.created_at:%Y-%m-%d %H:%M}] {self.action} on {self.model} ({self.object_id})"
+        return (
+            f"[{self.created_at:%Y-%m-%d %H:%M}] {self.action} on {self.model} ({self.object_id})"
+        )
 
 
 class IdempotencyKey(models.Model):
     """Idempotency key storage to protect checkout, payments and refunds."""
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     key = models.CharField(max_length=255, unique=True, db_index=True)
     user = models.ForeignKey(
@@ -106,6 +112,7 @@ class IdempotencyKey(models.Model):
 
 class FeatureFlag(BaseModel):
     """Database-driven feature flags for progressive rollouts."""
+
     name = models.CharField(max_length=64, unique=True)
     is_active = models.BooleanField(default=False)
     description = models.TextField(blank=True)
@@ -126,22 +133,39 @@ class FeatureFlag(BaseModel):
 
 class SiteSettings(BaseModel):
     """Singleton site settings for configurable operational constants."""
+
     singleton_id = models.IntegerField(default=1, unique=True, editable=False)
 
     # Policy and Operational Settings
-    return_window_days = models.PositiveIntegerField(default=7, help_text="Default return window in days from delivery")
-    reservation_minutes = models.PositiveIntegerField(default=15, help_text="Cart checkout stock reservation lock duration")
+    return_window_days = models.PositiveIntegerField(
+        default=7, help_text="Default return window in days from delivery"
+    )
+    reservation_minutes = models.PositiveIntegerField(
+        default=15, help_text="Cart checkout stock reservation lock duration"
+    )
 
     # Financial thresholds in paise (integer)
-    free_shipping_threshold_paise = models.PositiveIntegerField(default=500000, help_text="Order total above which shipping is free (in paise)")
-    default_shipping_fee_paise = models.PositiveIntegerField(default=25000, help_text="Standard shipping fee if threshold not met (in paise)")
-    gift_wrap_fee_paise = models.PositiveIntegerField(default=20000, help_text="Gift wrap charge per item (in paise)")
-    insurance_threshold_paise = models.PositiveIntegerField(default=2500000, help_text="Shipment value above which insurance is required (in paise)")
+    free_shipping_threshold_paise = models.PositiveIntegerField(
+        default=500000, help_text="Order total above which shipping is free (in paise)"
+    )
+    default_shipping_fee_paise = models.PositiveIntegerField(
+        default=25000, help_text="Standard shipping fee if threshold not met (in paise)"
+    )
+    gift_wrap_fee_paise = models.PositiveIntegerField(
+        default=20000, help_text="Gift wrap charge per item (in paise)"
+    )
+    insurance_threshold_paise = models.PositiveIntegerField(
+        default=2500000, help_text="Shipment value above which insurance is required (in paise)"
+    )
 
     # Cash On Delivery
     cod_enabled = models.BooleanField(default=True, help_text="Master toggle for Cash On Delivery")
-    cod_max_limit_paise = models.PositiveIntegerField(default=5000000, help_text="Maximum allowed order value for COD (in paise)")
-    cod_fee_paise = models.PositiveIntegerField(default=15000, help_text="Handling fee for COD orders (in paise)")
+    cod_max_limit_paise = models.PositiveIntegerField(
+        default=5000000, help_text="Maximum allowed order value for COD (in paise)"
+    )
+    cod_fee_paise = models.PositiveIntegerField(
+        default=15000, help_text="Handling fee for COD orders (in paise)"
+    )
 
     # Customer Support & Compliance
     support_email = models.EmailField(default="care@rupaari.com")
@@ -169,4 +193,3 @@ class SiteSettings(BaseModel):
     def save(self, *args, **kwargs):
         self.singleton_id = 1
         super().save(*args, **kwargs)
-

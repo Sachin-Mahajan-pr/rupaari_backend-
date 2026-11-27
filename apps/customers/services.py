@@ -1,4 +1,5 @@
 """Customer business logic: Addresses, Wishlist, Consent, and DPDP compliance."""
+
 import logging
 from typing import Any, Dict
 
@@ -52,18 +53,28 @@ def export_customer_data(user: User) -> Dict[str, Any]:
     orders_data = []
     try:
         from apps.orders.models import Order
+
         orders = Order.objects.filter(user=user).prefetch_related("items")
         for ord in orders:
-            orders_data.append({
-                "order_no": ord.order_no,
-                "status": ord.status,
-                "total_in_rupees": ord.total / 100.0,
-                "placed_at": ord.placed_at.isoformat() if ord.placed_at else ord.created_at.isoformat(),
-                "items": [
-                    {"sku": itm.sku, "title": itm.title_snapshot, "qty": itm.qty, "unit_price": itm.unit_price / 100.0}
-                    for itm in ord.items.all()
-                ],
-            })
+            orders_data.append(
+                {
+                    "order_no": ord.order_no,
+                    "status": ord.status,
+                    "total_in_rupees": ord.total / 100.0,
+                    "placed_at": (
+                        ord.placed_at.isoformat() if ord.placed_at else ord.created_at.isoformat()
+                    ),
+                    "items": [
+                        {
+                            "sku": itm.sku,
+                            "title": itm.title_snapshot,
+                            "qty": itm.qty,
+                            "unit_price": itm.unit_price / 100.0,
+                        }
+                        for itm in ord.items.all()
+                    ],
+                }
+            )
     except Exception as e:
         logger.warning("Could not export orders for user %s: %s", user.id, e)
 
@@ -112,4 +123,3 @@ def anonymize_customer(user: User):
     # Clear wishlist and sessions
     Wishlist.objects.filter(user=user).delete()
     user.sessions.all().update(is_active=False)
-

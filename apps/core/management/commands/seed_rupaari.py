@@ -7,6 +7,7 @@ Creates:
 - Coupons and discount rules
 - Sample orders across state machine statuses
 """
+
 from datetime import timedelta
 
 from django.contrib.auth.models import Group
@@ -59,11 +60,41 @@ class Command(BaseCommand):
         staff_users = [
             ("Owner", "+919840000001", "owner@rupaari.com", "Ananya Sundaram (Owner)", True),
             ("Manager", "+919840000002", "manager@rupaari.com", "Rajeshwari Iyer (Manager)", False),
-            ("Catalogue", "+919840000003", "catalog@rupaari.com", "Meera Nambiar (Catalogue Lead)", False),
-            ("Operations", "+919840000004", "ops@rupaari.com", "Karthik Subramanian (Operations)", False),
-            ("Support", "+919840000005", "care@rupaari.com", "Deepa Raghavan (Customer Care)", False),
-            ("Marketing", "+919840000006", "marketing@rupaari.com", "Sneha Rao (Marketing Lead)", False),
-            ("Finance", "+919840000007", "finance@rupaari.com", "Venkat Raman (Finance Lead)", False),
+            (
+                "Catalogue",
+                "+919840000003",
+                "catalog@rupaari.com",
+                "Meera Nambiar (Catalogue Lead)",
+                False,
+            ),
+            (
+                "Operations",
+                "+919840000004",
+                "ops@rupaari.com",
+                "Karthik Subramanian (Operations)",
+                False,
+            ),
+            (
+                "Support",
+                "+919840000005",
+                "care@rupaari.com",
+                "Deepa Raghavan (Customer Care)",
+                False,
+            ),
+            (
+                "Marketing",
+                "+919840000006",
+                "marketing@rupaari.com",
+                "Sneha Rao (Marketing Lead)",
+                False,
+            ),
+            (
+                "Finance",
+                "+919840000007",
+                "finance@rupaari.com",
+                "Venkat Raman (Finance Lead)",
+                False,
+            ),
         ]
 
         for role_name, phone, email, name, is_super in staff_users:
@@ -86,31 +117,80 @@ class Command(BaseCommand):
         settings_obj = SiteSettings.get_settings()
         settings_obj.return_window_days = 7
         settings_obj.free_shipping_threshold_paise = 500000  # ₹5,000
-        settings_obj.default_shipping_fee_paise = 25000       # ₹250
-        settings_obj.cod_max_limit_paise = 5000000           # ₹50,000
-        settings_obj.cod_fee_paise = 15000                   # ₹150
+        settings_obj.default_shipping_fee_paise = 25000  # ₹250
+        settings_obj.cod_max_limit_paise = 5000000  # ₹50,000
+        settings_obj.cod_fee_paise = 15000  # ₹150
         settings_obj.reservation_minutes = 15
         settings_obj.save()
 
-        FeatureFlag.objects.get_or_create(name="customer_reviews", defaults={"is_active": False, "description": "Verified buyer reviews"})
-        FeatureFlag.objects.get_or_create(name="consultations", defaults={"is_active": False, "description": "Stylist video booking"})
+        FeatureFlag.objects.get_or_create(
+            name="customer_reviews",
+            defaults={"is_active": False, "description": "Verified buyer reviews"},
+        )
+        FeatureFlag.objects.get_or_create(
+            name="consultations",
+            defaults={"is_active": False, "description": "Stylist video booking"},
+        )
 
         # 3. Launch Collections
         self.stdout.write("3. Creating Launch Collections (Sarees & Ready-to-Wear)...")
         collections_data = [
-            ("kanjivaram-heritage", "Kanjivaram Heritage", "Woven in the temple city of Kanchipuram using pure mulberry silk and silver-gilded zari.", 1),
-            ("mysore-silk", "Mysore Silk", "Pure crepe silk sarees known for their featherlight drape and regal golden borders.", 2),
-            ("pochampally-ikat", "Pochampally Ikat", "Centuries-old tie-and-dye geometric mastery from Bhoodan Pochampally.", 3),
-            ("gadwal-narayanpet", "Gadwal / Narayanpet / Dharmavaram", "Contrast temple korvai borders and rich pallus from Telangana and Andhra Pradesh.", 4),
-            ("kerala-kasavu", "Kerala Kasavu & Set-Mundu", "Unbleached cream cotton and golden zari weave celebrating sacred Onam heritage.", 5),
-            ("uppada-jamdani", "Uppada / Venkatagiri / Mangalagiri", "Finest translucent jamdani weaves and crisp Nizam borders.", 6),
-            ("bridal-edit", "Bridal Edit", "Curated masterwork wedding trousseau sarees passing through generations.", 7),
-            ("everyday-kurtis", "Kurtis & Ready-to-Wear", "Artisan handblock mul cottons, flowing Chanderi silks, and tailored ethnic silhouettes for modern elegance.", 8),
+            (
+                "kanjivaram-heritage",
+                "Kanjivaram Heritage",
+                "Woven in the temple city of Kanchipuram using pure mulberry silk and silver-gilded zari.",
+                1,
+            ),
+            (
+                "mysore-silk",
+                "Mysore Silk",
+                "Pure crepe silk sarees known for their featherlight drape and regal golden borders.",
+                2,
+            ),
+            (
+                "pochampally-ikat",
+                "Pochampally Ikat",
+                "Centuries-old tie-and-dye geometric mastery from Bhoodan Pochampally.",
+                3,
+            ),
+            (
+                "gadwal-narayanpet",
+                "Gadwal / Narayanpet / Dharmavaram",
+                "Contrast temple korvai borders and rich pallus from Telangana and Andhra Pradesh.",
+                4,
+            ),
+            (
+                "kerala-kasavu",
+                "Kerala Kasavu & Set-Mundu",
+                "Unbleached cream cotton and golden zari weave celebrating sacred Onam heritage.",
+                5,
+            ),
+            (
+                "uppada-jamdani",
+                "Uppada / Venkatagiri / Mangalagiri",
+                "Finest translucent jamdani weaves and crisp Nizam borders.",
+                6,
+            ),
+            (
+                "bridal-edit",
+                "Bridal Edit",
+                "Curated masterwork wedding trousseau sarees passing through generations.",
+                7,
+            ),
+            (
+                "everyday-kurtis",
+                "Kurtis & Ready-to-Wear",
+                "Artisan handblock mul cottons, flowing Chanderi silks, and tailored ethnic silhouettes for modern elegance.",
+                8,
+            ),
         ]
 
         col_objs = {}
         for slug, title, story, order in collections_data:
-            c, _ = Collection.objects.get_or_create(slug=slug, defaults={"title": title, "story": story, "sort_order": order, "is_active": True})
+            c, _ = Collection.objects.get_or_create(
+                slug=slug,
+                defaults={"title": title, "story": story, "sort_order": order, "is_active": True},
+            )
             col_objs[slug] = c
 
         # 4. 30 Realistic Silk Sarees Data
@@ -287,7 +367,6 @@ class Command(BaseCommand):
                 "motifs": "Floral Jaal & Peacocks",
                 "stock_model": StockModel.ONE_OF_ONE,
             },
-
             # Mysore Silk (11-15)
             {
                 "title": "Mysore Pure Crepe Silk Saree in Royal Sapphire Blue",
@@ -374,7 +453,6 @@ class Command(BaseCommand):
                 "motifs": "Minimal Ribbed Edge",
                 "stock_model": StockModel.MULTI,
             },
-
             # Pochampally Ikat (16-19)
             {
                 "title": "Pochampally Handwoven Double Ikat Silk Saree in Emerald & Black",
@@ -444,7 +522,6 @@ class Command(BaseCommand):
                 "motifs": "Geometric Steps & Flowers",
                 "stock_model": StockModel.ONE_OF_ONE,
             },
-
             # Gadwal / Narayanpet / Dharmavaram (20-23)
             {
                 "title": "Gadwal Pure Silk Saree with Contrast Korvai Temple Border",
@@ -514,7 +591,6 @@ class Command(BaseCommand):
                 "motifs": "Zari Mango Buttas",
                 "stock_model": StockModel.MULTI,
             },
-
             # Kerala Kasavu (24-26)
             {
                 "title": "Kerala Kasavu Pure Golden Tissue Saree with Temple Kara",
@@ -567,7 +643,6 @@ class Command(BaseCommand):
                 "motifs": "Temple Mural Art",
                 "stock_model": StockModel.ONE_OF_ONE,
             },
-
             # Uppada / Venkatagiri / Mangalagiri (27-30)
             {
                 "title": "Uppada Jamdani Fine Handwoven Silk Saree in Royal Magenta",
@@ -672,7 +747,9 @@ class Command(BaseCommand):
             # Link collection
             target_col = col_objs.get(s["collection"])
             if target_col:
-                ProductCollection.objects.get_or_create(product=prod, collection=target_col, defaults={"position": 1})
+                ProductCollection.objects.get_or_create(
+                    product=prod, collection=target_col, defaults={"position": 1}
+                )
 
             # Create Variant
             var, _ = Variant.objects.get_or_create(
@@ -692,11 +769,21 @@ class Command(BaseCommand):
             inv_qty = 1 if s["stock_model"] == StockModel.ONE_OF_ONE else 5
             Inventory.objects.get_or_create(
                 variant=var,
-                defaults={"on_hand": inv_qty, "reserved": 0, "reorder_level": 1, "location": "Chennai Central Vault"},
+                defaults={
+                    "on_hand": inv_qty,
+                    "reserved": 0,
+                    "reorder_level": 1,
+                    "location": "Chennai Central Vault",
+                },
             )
 
             # Create 4 media items with required alt text so publish validation passes
-            media_labels = ["Full drape view", "Pallu close-up", "Zari border detail", "Daylight texture macro"]
+            media_labels = [
+                "Full drape view",
+                "Pallu close-up",
+                "Zari border detail",
+                "Daylight texture macro",
+            ]
             for idx, label in enumerate(media_labels):
                 Media.objects.get_or_create(
                     product=prod,
@@ -882,7 +969,9 @@ class Command(BaseCommand):
             )
 
             if kurti_collection:
-                ProductCollection.objects.get_or_create(product=k_prod, collection=kurti_collection, defaults={"position": 1})
+                ProductCollection.objects.get_or_create(
+                    product=k_prod, collection=kurti_collection, defaults={"position": 1}
+                )
 
             # Create variants per size
             for size_code, chest, stock_qty in k["sizes"]:
@@ -912,7 +1001,12 @@ class Command(BaseCommand):
                 )
 
             # 4 Media items for publish validation
-            k_media_labels = ["Front portrait drape", "Neckline and yoke detail", "Sleeve cuff embroidery", "Fabric texture zoom"]
+            k_media_labels = [
+                "Front portrait drape",
+                "Neckline and yoke detail",
+                "Sleeve cuff embroidery",
+                "Fabric texture zoom",
+            ]
             for idx, label in enumerate(k_media_labels):
                 Media.objects.get_or_create(
                     product=k_prod,
@@ -1110,7 +1204,9 @@ class Command(BaseCommand):
                 site.root_page = home
                 site.save()
             else:
-                Site.objects.create(hostname="localhost", port=8000, root_page=home, is_default_site=True)
+                Site.objects.create(
+                    hostname="localhost", port=8000, root_page=home, is_default_site=True
+                )
 
         if not StoryPage.objects.filter(slug="our-story").exists():
             story = StoryPage(
@@ -1166,6 +1262,13 @@ class Command(BaseCommand):
         saree_count = Product.objects.filter(product_type=ProductType.SAREE).count()
         kurti_count = Product.objects.filter(product_type=ProductType.KURTI).count()
         self.stdout.write(self.style.SUCCESS("Successfully seeded RUPAARI backend database!"))
-        self.stdout.write(self.style.SUCCESS(f"Catalog: {saree_count} Silk Sarees & {kurti_count} Ready-to-Wear Kurtis across 8 collections."))
-        self.stdout.write(self.style.SUCCESS("Staff credentials created for all 7 roles (Password: Rupaari@2026!)"))
-
+        self.stdout.write(
+            self.style.SUCCESS(
+                f"Catalog: {saree_count} Silk Sarees & {kurti_count} Ready-to-Wear Kurtis across 8 collections."
+            )
+        )
+        self.stdout.write(
+            self.style.SUCCESS(
+                "Staff credentials created for all 7 roles (Password: Rupaari@2026!)"
+            )
+        )

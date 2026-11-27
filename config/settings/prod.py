@@ -1,4 +1,5 @@
 """Production settings for RUPAARI."""
+
 import sentry_sdk
 from sentry_sdk.integrations.celery import CeleryIntegration
 from sentry_sdk.integrations.django import DjangoIntegration
@@ -10,11 +11,11 @@ DEBUG = False
 PAYMENTS_SANDBOX_MODE = env.bool("PAYMENTS_SANDBOX_MODE", default=False)
 SHIPPING_SANDBOX_MODE = env.bool("SHIPPING_SANDBOX_MODE", default=False)
 
-ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["rupaari.com", "www.rupaari.com", "api.rupaari.com"])
+ALLOWED_HOSTS = env.list(
+    "ALLOWED_HOSTS", default=["rupaari.com", "www.rupaari.com", "api.rupaari.com"]
+)
 
-DATABASES = {
-    "default": env.db("DATABASE_URL")
-}
+DATABASES = {"default": env.db("DATABASE_URL")}
 DATABASES["default"]["CONN_MAX_AGE"] = 600
 
 # Redis Cache & Celery
@@ -71,10 +72,16 @@ if env.bool("USE_S3", default=False):
     AWS_SECRET_ACCESS_KEY = env("AWS_SECRET_ACCESS_KEY")
     AWS_STORAGE_BUCKET_NAME = env("AWS_STORAGE_BUCKET_NAME")
     AWS_S3_REGION_NAME = env("AWS_S3_REGION_NAME", default="ap-south-1")
-    AWS_S3_CUSTOM_DOMAIN = env("AWS_S3_CUSTOM_DOMAIN", default=f"{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com")
+    AWS_S3_CUSTOM_DOMAIN = env(
+        "AWS_S3_CUSTOM_DOMAIN", default=f"{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com"
+    )
     MEDIA_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/"
 
-CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=["https://rupaari.com", "https://www.rupaari.com"])
+CORS_ALLOWED_ORIGINS = env.list(
+    "CORS_ALLOWED_ORIGINS", default=["https://rupaari.com", "https://www.rupaari.com"]
+)
 CORS_ALLOW_CREDENTIALS = True
-CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=["https://rupaari.com", "https://www.rupaari.com", "https://api.rupaari.com"])
-
+CSRF_TRUSTED_ORIGINS = env.list(
+    "CSRF_TRUSTED_ORIGINS",
+    default=["https://rupaari.com", "https://www.rupaari.com", "https://api.rupaari.com"],
+)

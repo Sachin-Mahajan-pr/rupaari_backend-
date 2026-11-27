@@ -1,4 +1,5 @@
 """URL patterns for checkout endpoints."""
+
 from django.urls import path
 
 from apps.orders.views_checkout import (
@@ -14,4 +15,3 @@ urlpatterns = [
     path("pay", checkout_pay_view, name="checkout-pay"),
     path("cod/otp", checkout_cod_otp_view, name="checkout-cod-otp"),
 ]
-

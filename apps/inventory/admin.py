@@ -1,4 +1,5 @@
 """Inventory admin registration with Unfold styling."""
+
 from django.contrib import admin, messages
 from unfold.admin import ModelAdmin
 
@@ -8,7 +9,15 @@ from apps.inventory.services import mark_as_sold_offline
 
 @admin.register(Inventory)
 class InventoryAdmin(ModelAdmin):
-    list_display = ["variant_sku", "saree_title", "on_hand", "reserved", "available_display", "location", "is_low_stock"]
+    list_display = [
+        "variant_sku",
+        "saree_title",
+        "on_hand",
+        "reserved",
+        "available_display",
+        "location",
+        "is_low_stock",
+    ]
     list_filter = ["location"]
     search_fields = ["variant__sku", "variant__product__title"]
     readonly_fields = ["reserved", "created_at", "updated_at"]
@@ -16,18 +25,22 @@ class InventoryAdmin(ModelAdmin):
 
     def variant_sku(self, obj):
         return obj.variant.sku
+
     variant_sku.short_description = "SKU"
 
     def saree_title(self, obj):
         return obj.variant.product.title
+
     saree_title.short_description = "Saree"
 
     def available_display(self, obj):
         return obj.available_qty
+
     available_display.short_description = "Available to Buy"
 
     def is_low_stock(self, obj):
         return obj.available_qty <= obj.reorder_level
+
     is_low_stock.boolean = True
     is_low_stock.short_description = "Low Stock?"
 
@@ -58,4 +71,3 @@ class StockMovementAdmin(ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
-

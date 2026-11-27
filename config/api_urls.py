@@ -1,48 +1,35 @@
 """Master v1 API router for RUPAARI."""
+
 from django.urls import include, path
 
 urlpatterns = [
     # Authentication & Accounts
     path("auth/", include("apps.accounts.urls")),
-
     # Customer Profile, Addresses, Wishlist, DPDP
     path("me/", include("apps.customers.urls")),
-
     # Catalogue Browsing & Filtering
     path("", include("apps.catalog.urls")),
-
     # Search & Autocomplete
     path("search/", include("apps.search.urls")),
-
     # Shopping Bag (Cart)
     path("bag/", include("apps.cart.urls")),
-
     # Delivery & Pincode Serviceability
     path("delivery/", include("apps.shipping.urls_delivery")),
-
     # Checkout Flow
     path("checkout/", include("apps.orders.urls_checkout")),
-
     # Payments & Gateway Handshakes
     path("payments/", include("apps.payments.urls")),
-
     # Inbound Webhooks
     path("webhooks/", include("apps.payments.urls_webhooks")),
-
     # Customer Orders & Tracking
     path("orders/", include("apps.orders.urls")),
-
     # Returns, Exchanges & Store Credit
     path("returns/", include("apps.returns.urls")),
-
     # Marketing, Newsletter, Consultations, Contact
     path("", include("apps.notifications.urls")),
     path("consultations", include("apps.consultations.urls")),
-
     # Headless CMS Content & Journal
     path("content/", include("apps.content.urls")),
-
     # Back-office Staff Custom APIs
     path("admin/", include("apps.reports.urls_admin")),
 ]
-

@@ -1,4 +1,5 @@
 """Shipping and Fulfilment admin registration with Unfold styling."""
+
 from django.contrib import admin, messages
 from unfold.admin import ModelAdmin, TabularInline
 
@@ -19,7 +20,16 @@ class ShipmentEventInline(TabularInline):
 
 @admin.register(Shipment)
 class ShipmentAdmin(ModelAdmin):
-    list_display = ["awb", "order_no", "courier", "status", "is_insured", "pickup_at", "delivered_at", "created_at"]
+    list_display = [
+        "awb",
+        "order_no",
+        "courier",
+        "status",
+        "is_insured",
+        "pickup_at",
+        "delivered_at",
+        "created_at",
+    ]
     list_filter = ["courier", "status", "is_insured", "created_at"]
     search_fields = ["awb", "order__order_no"]
     inlines = [ShipmentEventInline]
@@ -27,6 +37,7 @@ class ShipmentAdmin(ModelAdmin):
 
     def order_no(self, obj):
         return obj.order.order_no
+
     order_no.short_description = "Order"
 
     @admin.action(description="Mark selected shipments as SHIPPED (Handed to Courier)")
@@ -43,12 +54,22 @@ class ShipmentAdmin(ModelAdmin):
                 shipment.status = "in_transit"
                 shipment.save(update_fields=["status"])
                 count += 1
-        self.message_user(request, f"Updated {count} shipment(s) to In Transit / Shipped.", messages.SUCCESS)
+        self.message_user(
+            request, f"Updated {count} shipment(s) to In Transit / Shipped.", messages.SUCCESS
+        )
 
 
 @admin.register(PincodeServiceability)
 class PincodeServiceabilityAdmin(ModelAdmin):
-    list_display = ["pincode", "city", "state", "is_serviceable", "cod_available", "estimated_days_min", "estimated_days_max", "courier_name"]
+    list_display = [
+        "pincode",
+        "city",
+        "state",
+        "is_serviceable",
+        "cod_available",
+        "estimated_days_min",
+        "estimated_days_max",
+        "courier_name",
+    ]
     list_filter = ["is_serviceable", "cod_available", "state"]
     search_fields = ["pincode", "city", "state"]
-

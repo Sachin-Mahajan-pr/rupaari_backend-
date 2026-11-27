@@ -1,4 +1,5 @@
 """Comprehensive tests for 100% of Order State Machine transitions."""
+
 import pytest
 
 from apps.core.exceptions import OrderStateTransitionError
@@ -41,4 +42,3 @@ def test_illegal_transitions_raise_error():
     order_cancelled = OrderFactory(status=OrderStatus.CANCELLED)
     with pytest.raises(OrderStateTransitionError):
         transition_order_status(order=order_cancelled, to_status=OrderStatus.PACKED)
-

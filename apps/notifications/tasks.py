@@ -1,4 +1,5 @@
 """Celery tasks for notifications and abandoned cart reminders."""
+
 import logging
 from datetime import timedelta
 
@@ -41,4 +42,3 @@ def abandoned_bag_reminders():
 
     logger.info("Sent %d abandoned bag reminder(s).", count)
     return count
-

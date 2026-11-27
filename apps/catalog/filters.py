@@ -1,4 +1,5 @@
 """FilterSet for product browsing."""
+
 import django_filters
 from django.db.models import Q
 
@@ -13,7 +14,9 @@ class ProductFilter(django_filters.FilterSet):
     color = django_filters.CharFilter(method="filter_color")
     zari = django_filters.ChoiceFilter(field_name="zari_type", choices=ZariType.choices)
     occasion = django_filters.CharFilter(method="filter_occasion")
-    size = django_filters.CharFilter(field_name="variants__size", lookup_expr="iexact", distinct=True)
+    size = django_filters.CharFilter(
+        field_name="variants__size", lookup_expr="iexact", distinct=True
+    )
     style = django_filters.CharFilter(lookup_expr="iexact")
     neck = django_filters.CharFilter(lookup_expr="iexact")
     sleeve = django_filters.CharFilter(lookup_expr="iexact")
@@ -67,8 +70,11 @@ class ProductFilter(django_filters.FilterSet):
     def filter_in_stock(self, queryset, name, value):
         if value:
             return queryset.filter(
-                Q(stock_model="made_to_order") |
-                Q(variants__inventory__on_hand__gt=django_filters.rest_framework.filters.F("variants__inventory__reserved"))
+                Q(stock_model="made_to_order")
+                | Q(
+                    variants__inventory__on_hand__gt=django_filters.rest_framework.filters.F(
+                        "variants__inventory__reserved"
+                    )
+                )
             ).distinct()
         return queryset
-

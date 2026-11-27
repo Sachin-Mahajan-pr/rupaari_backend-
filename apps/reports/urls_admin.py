@@ -1,4 +1,5 @@
 """URL patterns for back-office admin custom endpoints."""
+
 from django.urls import path
 
 from apps.reports.views_admin import (
@@ -12,4 +13,3 @@ urlpatterns = [
     path("shipments/bulk", admin_bulk_shipments_view, name="admin-api-shipments-bulk"),
     path("media/signed-upload", admin_signed_upload_view, name="admin-api-media-signed-upload"),
 ]
-

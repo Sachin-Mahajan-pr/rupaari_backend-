@@ -1,4 +1,5 @@
 """Core middlewares for auditing and client tracking."""
+
 import threading
 
 _thread_locals = threading.local()
@@ -17,6 +18,7 @@ def get_current_user():
 
 class AuditLogMiddleware:
     """Stores the current request in thread locals so model audits can identify the actor."""
+
     def __init__(self, get_response):
         self.get_response = get_response
 
@@ -27,4 +29,3 @@ class AuditLogMiddleware:
         finally:
             _thread_locals.request = None
         return response
-

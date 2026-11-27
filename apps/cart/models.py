@@ -1,4 +1,5 @@
 """Shopping Bag (Cart) models for RUPAARI."""
+
 from django.conf import settings
 from django.db import models
 
@@ -14,6 +15,7 @@ class BagStatus(models.TextChoices):
 
 class Bag(BaseModel):
     """Shopping bag supporting both authenticated users and anonymous guest tokens."""
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -37,10 +39,15 @@ class Bag(BaseModel):
 
 class BagItem(BaseModel):
     """Individual item inside a shopping bag."""
+
     bag = models.ForeignKey(Bag, on_delete=models.CASCADE, related_name="items")
-    variant = models.ForeignKey("catalog.Variant", on_delete=models.CASCADE, related_name="bag_items")
+    variant = models.ForeignKey(
+        "catalog.Variant", on_delete=models.CASCADE, related_name="bag_items"
+    )
     qty = models.PositiveIntegerField(default=1)
-    price_snapshot_paise = models.PositiveIntegerField(help_text="Snapshot of unit selling price at time of adding")
+    price_snapshot_paise = models.PositiveIntegerField(
+        help_text="Snapshot of unit selling price at time of adding"
+    )
     gift_wrap = models.BooleanField(default=False)
     gift_message = models.TextField(blank=True, help_text="Personal greeting message for gifting")
 
@@ -52,4 +59,3 @@ class BagItem(BaseModel):
 
     def __str__(self):
         return f"{self.qty}x {self.variant.sku} in Bag {self.bag.id}"
-

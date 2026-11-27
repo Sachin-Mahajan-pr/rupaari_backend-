@@ -1,4 +1,5 @@
 """URL patterns for Shopping Bag operations."""
+
 from django.urls import path
 
 from apps.cart.views import (
@@ -16,4 +17,3 @@ urlpatterns = [
     path("coupon", bag_coupon_view, name="bag-coupon"),
     path("merge", bag_merge_view, name="bag-merge"),
 ]
-

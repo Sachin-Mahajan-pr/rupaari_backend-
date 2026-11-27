@@ -1,4 +1,5 @@
 """URL patterns for returns."""
+
 from django.urls import path
 
 from apps.returns.views import (
@@ -10,4 +11,3 @@ urlpatterns = [
     path("<uuid:return_id>", return_detail_view, name="returns-detail"),
     path("<uuid:return_id>/photos", return_photos_upload_view, name="returns-photos"),
 ]
-

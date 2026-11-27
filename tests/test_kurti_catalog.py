@@ -1,4 +1,5 @@
 """Tests for Kurti Catalog, Multi-Size Variants, and Storefront Facets."""
+
 import pytest
 from rest_framework import status
 
@@ -34,7 +35,7 @@ def test_kurti_creation_and_variant_sizing(client):
         primary_color="Indigo Blue",
         status=ProductStatus.LIVE,
         stock_model=StockModel.MULTI,
-        size_chart={"S": {"bust": 34, "length": 42}, "M": {"bust": 36, "length": 42}}
+        size_chart={"S": {"bust": 34, "length": 42}, "M": {"bust": 36, "length": 42}},
     )
 
     # Create Size M variant

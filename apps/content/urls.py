@@ -1,4 +1,5 @@
 """URL patterns for headless Wagtail content."""
+
 from django.urls import path
 
 from apps.content.views import (
@@ -14,4 +15,3 @@ urlpatterns = [
     path("journal", journal_list_view, name="content-journal-list"),
     path("journal/<slug:slug>", journal_detail_view, name="content-journal-detail"),
 ]
-

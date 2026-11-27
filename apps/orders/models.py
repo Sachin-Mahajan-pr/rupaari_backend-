@@ -1,4 +1,5 @@
 """Orders, OrderItems, OrderEvents, and GST Invoices for RUPAARI."""
+
 from django.conf import settings
 from django.db import models
 from simple_history.models import HistoricalRecords
@@ -47,6 +48,7 @@ class FulfilmentStatus(models.TextChoices):
 
 class Order(BaseModel):
     """Authoritative Order entity with frozen pricing and audit tracking."""
+
     order_no = models.CharField(max_length=64, unique=True, db_index=True)
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -58,9 +60,18 @@ class Order(BaseModel):
     guest_email = models.EmailField(blank=True)
     guest_phone = models.CharField(max_length=20, blank=True)
 
-    status = models.CharField(max_length=32, choices=OrderStatus.choices, default=OrderStatus.DRAFT, db_index=True)
-    payment_status = models.CharField(max_length=32, choices=PaymentStatus.choices, default=PaymentStatus.UNPAID, db_index=True)
-    fulfilment_status = models.CharField(max_length=32, choices=FulfilmentStatus.choices, default=FulfilmentStatus.UNFULFILLED, db_index=True)
+    status = models.CharField(
+        max_length=32, choices=OrderStatus.choices, default=OrderStatus.DRAFT, db_index=True
+    )
+    payment_status = models.CharField(
+        max_length=32, choices=PaymentStatus.choices, default=PaymentStatus.UNPAID, db_index=True
+    )
+    fulfilment_status = models.CharField(
+        max_length=32,
+        choices=FulfilmentStatus.choices,
+        default=FulfilmentStatus.UNFULFILLED,
+        db_index=True,
+    )
 
     # Server-frozen totals in paise (Rule 2 & 4)
     subtotal = models.PositiveIntegerField(help_text="Items subtotal in paise")
@@ -72,8 +83,12 @@ class Order(BaseModel):
     currency = models.CharField(max_length=10, default="INR")
 
     # Address snapshots (JSON)
-    shipping_address = models.JSONField(help_text="Immutable snapshot of shipping address at order time")
-    billing_address = models.JSONField(null=True, blank=True, help_text="Immutable snapshot of billing address")
+    shipping_address = models.JSONField(
+        help_text="Immutable snapshot of shipping address at order time"
+    )
+    billing_address = models.JSONField(
+        null=True, blank=True, help_text="Immutable snapshot of billing address"
+    )
 
     gift_wrap = models.BooleanField(default=False)
     notes = models.TextField(blank=True, help_text="Customer instruction or staff internal notes")
@@ -109,8 +124,11 @@ class Order(BaseModel):
 
 class OrderItem(BaseModel):
     """Line items within an order."""
+
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")
-    variant = models.ForeignKey("catalog.Variant", on_delete=models.PROTECT, related_name="order_items")
+    variant = models.ForeignKey(
+        "catalog.Variant", on_delete=models.PROTECT, related_name="order_items"
+    )
     title_snapshot = models.CharField(max_length=255)
     sku = models.CharField(max_length=64)
     qty = models.PositiveIntegerField(default=1)
@@ -132,6 +150,7 @@ class OrderItem(BaseModel):
 
 class OrderEvent(BaseModel):
     """Customer-facing and internal audit log of order lifecycle state transitions."""
+
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="events")
     type = models.CharField(max_length=64, db_index=True)
     from_status = models.CharField(max_length=32, blank=True)
@@ -151,6 +170,7 @@ class OrderEvent(BaseModel):
 
 class Invoice(BaseModel):
     """GST-compliant tax invoice with sequential fiscal numbering."""
+
     order = models.OneToOneField(Order, on_delete=models.CASCADE, related_name="invoice")
     invoice_number = models.CharField(max_length=64, unique=True, db_index=True)
     financial_year = models.CharField(max_length=16, help_text="e.g. 2026-27")

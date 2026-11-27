@@ -1,4 +1,5 @@
 """Headless API views exposing Wagtail pages to Next.js storefront."""
+
 import logging
 
 from rest_framework import permissions, status
@@ -22,19 +23,21 @@ def home_content_view(request):
     """GET /api/v1/content/home"""
     home = HomePage.objects.live().first()
     if not home:
-        return Response({
-            "hero": {
-                "headline": "Rediscover Yourself.",
-                "tagline": "Handcrafted South Indian Silk Sarees",
-                "cta_text": "Explore Sarees",
-                "cta_link": "/collections/kanjivaram-heritage",
-                "media_type": "image",
-                "media_url": None,
-                "image": None,
-                "video_url": None,
-            },
-            "story_snippet": "Same roots. New dreams. Tradition is the foundation, not the limit.",
-        })
+        return Response(
+            {
+                "hero": {
+                    "headline": "Rediscover Yourself.",
+                    "tagline": "Handcrafted South Indian Silk Sarees",
+                    "cta_text": "Explore Sarees",
+                    "cta_link": "/collections/kanjivaram-heritage",
+                    "media_type": "image",
+                    "media_url": None,
+                    "image": None,
+                    "video_url": None,
+                },
+                "story_snippet": "Same roots. New dreams. Tradition is the foundation, not the limit.",
+            }
+        )
 
     video_url = None
     if home.hero_video:
@@ -57,20 +60,22 @@ def home_content_view(request):
     active_media_url = video_url if media_type == "video" else image_url
 
     # Strictly mutually exclusive for storefront: either video or image is returned
-    return Response({
-        "hero": {
-            "headline": home.hero_headline,
-            "tagline": home.hero_tagline,
-            "cta_text": home.hero_cta_text,
-            "cta_link": home.hero_cta_link,
-            "media_type": media_type,
-            "media_url": active_media_url,
-            "image": image_url if media_type == "image" else None,
-            "video_url": video_url if media_type == "video" else None,
-            "poster": image_url if media_type == "video" else None,
-        },
-        "story_snippet": home.brand_story_snippet,
-    })
+    return Response(
+        {
+            "hero": {
+                "headline": home.hero_headline,
+                "tagline": home.hero_tagline,
+                "cta_text": home.hero_cta_text,
+                "cta_link": home.hero_cta_link,
+                "media_type": media_type,
+                "media_url": active_media_url,
+                "image": image_url if media_type == "image" else None,
+                "video_url": video_url if media_type == "video" else None,
+                "poster": image_url if media_type == "video" else None,
+            },
+            "story_snippet": home.brand_story_snippet,
+        }
+    )
 
 
 @api_view(["GET"])
@@ -80,29 +85,38 @@ def page_detail_view(request, slug):
     # Check Story, Craft, Policy
     story = StoryPage.objects.live().filter(slug=slug).first()
     if story:
-        return Response({
-            "title": story.title,
-            "subtitle": story.subtitle,
-            "body": str(story.body),
-            "hero_image": story.hero_image.file.url if story.hero_image else None,
-        })
+        return Response(
+            {
+                "title": story.title,
+                "subtitle": story.subtitle,
+                "body": str(story.body),
+                "hero_image": story.hero_image.file.url if story.hero_image else None,
+            }
+        )
 
     craft = CraftPage.objects.live().filter(slug=slug).first()
     if craft:
-        return Response({
-            "title": craft.title,
-            "subtitle": craft.subtitle,
-            "body": str(craft.body),
-        })
+        return Response(
+            {
+                "title": craft.title,
+                "subtitle": craft.subtitle,
+                "body": str(craft.body),
+            }
+        )
 
     policy = PolicyPage.objects.live().filter(slug=slug).first()
     if policy:
-        return Response({
-            "title": policy.title,
-            "body": str(policy.body),
-        })
+        return Response(
+            {
+                "title": policy.title,
+                "body": str(policy.body),
+            }
+        )
 
-    return Response({"code": "not_found", "message": "Content page not found.", "details": None}, status=status.HTTP_404_NOT_FOUND)
+    return Response(
+        {"code": "not_found", "message": "Content page not found.", "details": None},
+        status=status.HTTP_404_NOT_FOUND,
+    )
 
 
 @api_view(["GET"])
@@ -131,16 +145,20 @@ def journal_detail_view(request, slug):
     """GET /api/v1/content/journal/{slug}"""
     post = JournalPostPage.objects.live().filter(slug=slug).first()
     if not post:
-        return Response({"code": "not_found", "message": "Journal post not found.", "details": None}, status=status.HTTP_404_NOT_FOUND)
+        return Response(
+            {"code": "not_found", "message": "Journal post not found.", "details": None},
+            status=status.HTTP_404_NOT_FOUND,
+        )
 
-    return Response({
-        "slug": post.slug,
-        "title": post.title,
-        "author": post.author_name,
-        "published_date": str(post.published_date),
-        "reading_time_minutes": post.reading_time_minutes,
-        "excerpt": post.excerpt,
-        "body": str(post.body),
-        "cover_image": post.cover_image.file.url if post.cover_image else None,
-    })
-
+    return Response(
+        {
+            "slug": post.slug,
+            "title": post.title,
+            "author": post.author_name,
+            "published_date": str(post.published_date),
+            "reading_time_minutes": post.reading_time_minutes,
+            "excerpt": post.excerpt,
+            "body": str(post.body),
+            "cover_image": post.cover_image.file.url if post.cover_image else None,
+        }
+    )

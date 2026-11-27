@@ -1,4 +1,5 @@
 """Serializers for Catalog, Collections, Variants, and Media."""
+
 from rest_framework import serializers
 
 from apps.catalog.models import Collection, Media, Product, Variant
@@ -110,7 +111,11 @@ class ProductListSerializer(serializers.ModelSerializer):
         all_media = obj.media.all()
         if filtered_color:
             matched = next(
-                (m for m in all_media if m.color_name and m.color_name.lower() == filtered_color and m.type == "image"),
+                (
+                    m
+                    for m in all_media
+                    if m.color_name and m.color_name.lower() == filtered_color and m.type == "image"
+                ),
                 None,
             )
             if matched and matched.file:
@@ -121,7 +126,9 @@ class ProductListSerializer(serializers.ModelSerializer):
                 }
 
         # 2. Fallback to default is_primary or first media
-        primary = next((m for m in all_media if m.is_primary), None) or (all_media[0] if all_media else None)
+        primary = next((m for m in all_media if m.is_primary), None) or (
+            all_media[0] if all_media else None
+        )
         if primary and primary.file:
             return {
                 "url": primary.file.url,
@@ -141,10 +148,7 @@ class ProductListSerializer(serializers.ModelSerializer):
     def get_is_in_stock(self, obj) -> bool:
         if obj.stock_model == "made_to_order":
             return True
-        return any(
-            hasattr(v, "inventory") and v.inventory.is_in_stock
-            for v in obj.variants.all()
-        )
+        return any(hasattr(v, "inventory") and v.inventory.is_in_stock for v in obj.variants.all())
 
     def get_is_one_of_one(self, obj) -> bool:
         return obj.stock_model == "one_of_one"
@@ -216,22 +220,20 @@ class ProductDetailSerializer(serializers.ModelSerializer):
             if c not in result:
                 result[c] = []
             if m.file:
-                result[c].append({
-                    "id": str(m.id),
-                    "file": m.file.url,
-                    "type": m.type,
-                    "color_name": m.color_name,
-                    "alt_text": m.alt_text,
-                    "sort_order": m.sort_order,
-                    "is_primary": m.is_primary,
-                })
+                result[c].append(
+                    {
+                        "id": str(m.id),
+                        "file": m.file.url,
+                        "type": m.type,
+                        "color_name": m.color_name,
+                        "alt_text": m.alt_text,
+                        "sort_order": m.sort_order,
+                        "is_primary": m.is_primary,
+                    }
+                )
         return result
 
     def get_is_in_stock(self, obj) -> bool:
         if obj.stock_model == "made_to_order":
             return True
-        return any(
-            hasattr(v, "inventory") and v.inventory.is_in_stock
-            for v in obj.variants.all()
-        )
-
+        return any(hasattr(v, "inventory") and v.inventory.is_in_stock for v in obj.variants.all())

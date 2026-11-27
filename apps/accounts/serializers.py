@@ -1,4 +1,5 @@
 """Serializers for accounts and authentication endpoints."""
+
 from rest_framework import serializers
 
 from apps.accounts.models import User, UserSession
@@ -44,4 +45,3 @@ class UserSessionSerializer(serializers.ModelSerializer):
         model = UserSession
         fields = ["id", "ip_address", "user_agent", "last_activity", "is_active", "created_at"]
         read_only_fields = fields
-

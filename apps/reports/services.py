@@ -1,4 +1,5 @@
 """Reporting, Analytics, and Financial Reconciliation service for RUPAARI."""
+
 import csv
 import io
 import logging
@@ -21,7 +22,14 @@ def get_dashboard_summary() -> Dict[str, Any]:
     today_orders = Order.objects.filter(created_at__date=today)
 
     # 1. Today's sales
-    confirmed_today = today_orders.filter(status__in=[OrderStatus.CONFIRMED, OrderStatus.PACKED, OrderStatus.SHIPPED, OrderStatus.DELIVERED])
+    confirmed_today = today_orders.filter(
+        status__in=[
+            OrderStatus.CONFIRMED,
+            OrderStatus.PACKED,
+            OrderStatus.SHIPPED,
+            OrderStatus.DELIVERED,
+        ]
+    )
     sales_paise = confirmed_today.aggregate(total=Sum("total"))["total"] or 0
     orders_count = confirmed_today.count()
     aov_paise = (sales_paise // orders_count) if orders_count > 0 else 0
@@ -32,14 +40,25 @@ def get_dashboard_summary() -> Dict[str, Any]:
     returns_pending_count = ReturnRequest.objects.filter(status="requested").count()
 
     # 3. Low stock count
-    low_stock_count = Inventory.objects.filter(on_hand__lte=F("reserved") + F("reorder_level")).count()
+    low_stock_count = Inventory.objects.filter(
+        on_hand__lte=F("reserved") + F("reorder_level")
+    ).count()
 
     # 4. Payment failures today
-    payment_failures_today = Payment.objects.filter(created_at__date=today, status=PaymentRecordStatus.FAILED).count()
+    payment_failures_today = Payment.objects.filter(
+        created_at__date=today, status=PaymentRecordStatus.FAILED
+    ).count()
 
     # 5. Top 5 selling sarees
     top_items = (
-        OrderItem.objects.filter(order__status__in=[OrderStatus.CONFIRMED, OrderStatus.PACKED, OrderStatus.SHIPPED, OrderStatus.DELIVERED])
+        OrderItem.objects.filter(
+            order__status__in=[
+                OrderStatus.CONFIRMED,
+                OrderStatus.PACKED,
+                OrderStatus.SHIPPED,
+                OrderStatus.DELIVERED,
+            ]
+        )
         .values("title_snapshot", "sku")
         .annotate(total_qty=Sum("qty"))
         .order_by("-total_qty")[:5]
@@ -65,7 +84,13 @@ def generate_gst_monthly_summary(year: int, month: int) -> Dict[str, Any]:
     orders = Order.objects.filter(
         created_at__year=year,
         created_at__month=month,
-        status__in=[OrderStatus.CONFIRMED, OrderStatus.PACKED, OrderStatus.SHIPPED, OrderStatus.DELIVERED, OrderStatus.CLOSED],
+        status__in=[
+            OrderStatus.CONFIRMED,
+            OrderStatus.PACKED,
+            OrderStatus.SHIPPED,
+            OrderStatus.DELIVERED,
+            OrderStatus.CLOSED,
+        ],
     )
 
     totals = orders.aggregate(
@@ -90,38 +115,41 @@ def export_sales_csv(start_date, end_date) -> str:
     """Exports orders in date range as a downloadable CSV string."""
     output = io.StringIO()
     writer = csv.writer(output)
-    writer.writerow([
-        "Order Number",
-        "Placed At",
-        "Status",
-        "Payment Status",
-        "Customer Phone",
-        "City",
-        "State",
-        "Subtotal (₹)",
-        "Discount (₹)",
-        "Shipping (₹)",
-        "GST (₹)",
-        "Total (₹)",
-    ])
+    writer.writerow(
+        [
+            "Order Number",
+            "Placed At",
+            "Status",
+            "Payment Status",
+            "Customer Phone",
+            "City",
+            "State",
+            "Subtotal (₹)",
+            "Discount (₹)",
+            "Shipping (₹)",
+            "GST (₹)",
+            "Total (₹)",
+        ]
+    )
 
     orders = Order.objects.filter(created_at__date__gte=start_date, created_at__date__lte=end_date)
     for ord in orders:
         addr = ord.shipping_address or {}
-        writer.writerow([
-            ord.order_no,
-            ord.placed_at.strftime("%Y-%m-%d %H:%M") if ord.placed_at else "",
-            ord.status,
-            ord.payment_status,
-            ord.guest_phone or (ord.user.phone if ord.user else ""),
-            addr.get("city", ""),
-            addr.get("state", ""),
-            ord.subtotal / 100.0,
-            ord.discount / 100.0,
-            ord.shipping / 100.0,
-            ord.tax / 100.0,
-            ord.total / 100.0,
-        ])
+        writer.writerow(
+            [
+                ord.order_no,
+                ord.placed_at.strftime("%Y-%m-%d %H:%M") if ord.placed_at else "",
+                ord.status,
+                ord.payment_status,
+                ord.guest_phone or (ord.user.phone if ord.user else ""),
+                addr.get("city", ""),
+                addr.get("state", ""),
+                ord.subtotal / 100.0,
+                ord.discount / 100.0,
+                ord.shipping / 100.0,
+                ord.tax / 100.0,
+                ord.total / 100.0,
+            ]
+        )
 
     return output.getvalue()
-

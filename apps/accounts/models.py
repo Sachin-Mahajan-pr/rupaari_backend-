@@ -1,4 +1,5 @@
 """Accounts models for RUPAARI."""
+
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
 
@@ -7,6 +8,7 @@ from apps.core.models import BaseModel
 
 class UserManager(BaseUserManager):
     """Custom manager for phone-based authentication."""
+
     def create_user(self, phone: str, password: str = None, **extra_fields):
         if not phone:
             raise ValueError("Phone number is required.")
@@ -48,6 +50,7 @@ class User(AbstractBaseUser, PermissionsMixin, BaseModel):
 
     Adheres to Non-Negotiable Rule 3.
     """
+
     phone = models.CharField(
         max_length=20,
         unique=True,
@@ -90,6 +93,7 @@ class User(AbstractBaseUser, PermissionsMixin, BaseModel):
 
 class UserSession(BaseModel):
     """Tracks active user sessions and refresh tokens for remote termination."""
+
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="sessions")
     refresh_token_jti = models.CharField(max_length=255, unique=True, db_index=True)
     ip_address = models.GenericIPAddressField(null=True, blank=True)
@@ -104,4 +108,3 @@ class UserSession(BaseModel):
 
     def __str__(self):
         return f"{self.user.phone} - {self.ip_address} ({self.created_at:%Y-%m-%d})"
-

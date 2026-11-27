@@ -1,6 +1,7 @@
 """Authoritative Order State Machine, Checkout, and Lifecycle Service.
 Implements Non-Negotiable Rule 1, 4, 7, 8, and the exact Checkout Critical Path.
 """
+
 import logging
 from typing import Any, Dict, List, Optional
 
@@ -34,10 +35,19 @@ logger = logging.getLogger(__name__)
 # Strict Single State Transition Table (Section 7.1)
 ORDER_TRANSITIONS: Dict[str, List[str]] = {
     OrderStatus.DRAFT: [OrderStatus.PENDING_PAYMENT, OrderStatus.EXPIRED, OrderStatus.CANCELLED],
-    OrderStatus.PENDING_PAYMENT: [OrderStatus.CONFIRMED, OrderStatus.PAYMENT_FAILED, OrderStatus.EXPIRED, OrderStatus.CANCELLED],
+    OrderStatus.PENDING_PAYMENT: [
+        OrderStatus.CONFIRMED,
+        OrderStatus.PAYMENT_FAILED,
+        OrderStatus.EXPIRED,
+        OrderStatus.CANCELLED,
+    ],
     OrderStatus.CONFIRMED: [OrderStatus.PACKED, OrderStatus.CANCELLED],
     OrderStatus.PACKED: [OrderStatus.SHIPPED, OrderStatus.CANCELLED],
-    OrderStatus.SHIPPED: [OrderStatus.OUT_FOR_DELIVERY, OrderStatus.DELIVERY_FAILED, OrderStatus.RTO],
+    OrderStatus.SHIPPED: [
+        OrderStatus.OUT_FOR_DELIVERY,
+        OrderStatus.DELIVERY_FAILED,
+        OrderStatus.RTO,
+    ],
     OrderStatus.OUT_FOR_DELIVERY: [OrderStatus.DELIVERED, OrderStatus.DELIVERY_FAILED],
     OrderStatus.DELIVERY_FAILED: [OrderStatus.OUT_FOR_DELIVERY, OrderStatus.RTO],
     OrderStatus.DELIVERED: [OrderStatus.CLOSED, OrderStatus.RETURN_REQUESTED],
@@ -96,8 +106,7 @@ def start_checkout(
     shipping_state = shipping_address.get("state")
     bag_items = list(bag.items.select_related("variant__product").all())
     calc_items = [
-        {"variant": bi.variant, "qty": bi.qty, "gift_wrap": bi.gift_wrap}
-        for bi in bag_items
+        {"variant": bi.variant, "qty": bi.qty, "gift_wrap": bi.gift_wrap} for bi in bag_items
     ]
     pricing_breakdown = PriceCalculator.calculate(
         items=calc_items,
@@ -163,6 +172,7 @@ def start_checkout(
     # Record coupon redemption and increment usage counter atomically
     if bag.coupon and pricing.get("coupon_applied"):
         from apps.pricing.models import Coupon, CouponRedemption
+
         Coupon.objects.filter(pk=bag.coupon.pk).update(usage_count=F("usage_count") + 1)
         CouponRedemption.objects.create(
             coupon=bag.coupon,
@@ -199,6 +209,7 @@ def schedule_reservation_expiry(order_id: str, countdown: int):
     """Enqueues Celery task to release reservation on expiration."""
     try:
         from apps.orders.tasks import release_reservation_task
+
         release_reservation_task.apply_async((order_id,), countdown=countdown)
     except Exception as e:
         logger.warning("Could not dispatch release_reservation_task: %s", e)
@@ -235,7 +246,10 @@ def transition_order_status(
         reason = (payload or {}).get("reason", f"Order {to_status}")
         order.cancellation_reason = reason
 
-        if from_status in (OrderStatus.CONFIRMED, OrderStatus.PACKED) and to_status == OrderStatus.CANCELLED:
+        if (
+            from_status in (OrderStatus.CONFIRMED, OrderStatus.PACKED)
+            and to_status == OrderStatus.CANCELLED
+        ):
             # Stock was already committed via commit_sale -> restore on_hand
             for item in order.items.all():
                 restock_cancelled_order(
@@ -256,6 +270,7 @@ def transition_order_status(
         # If payment was already captured, start gateway refund
         if order.payment_status == PaymentStatus.CAPTURED:
             from apps.payments.services import initiate_order_refund
+
             initiate_order_refund(order=order, reason="Order cancelled after payment")
 
     # Payment Confirmation: commit permanent stock decrement
@@ -415,11 +430,13 @@ def create_manual_admin_order(
         variant = Variant.objects.select_related("product").get(id=itm["variant_id"])
         qty = itm.get("qty", 1)
         line_variants.append((variant, qty))
-        calc_items.append({
-            "variant": variant,
-            "qty": qty,
-            "gift_wrap": False,
-        })
+        calc_items.append(
+            {
+                "variant": variant,
+                "qty": qty,
+                "gift_wrap": False,
+            }
+        )
 
     breakdown = PriceCalculator.calculate(
         items=calc_items,
@@ -475,4 +492,3 @@ def create_manual_admin_order(
 
     generate_invoice_for_order(order=order)
     return order
-

@@ -1,4 +1,5 @@
 """Staging settings for RUPAARI."""
+
 import sentry_sdk
 from sentry_sdk.integrations.celery import CeleryIntegration
 from sentry_sdk.integrations.django import DjangoIntegration
@@ -8,11 +9,11 @@ from .base import *
 
 DEBUG = False
 
-ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["staging.rupaari.com", "api-staging.rupaari.com"])
+ALLOWED_HOSTS = env.list(
+    "ALLOWED_HOSTS", default=["staging.rupaari.com", "api-staging.rupaari.com"]
+)
 
-DATABASES = {
-    "default": env.db("DATABASE_URL")
-}
+DATABASES = {"default": env.db("DATABASE_URL")}
 
 REDIS_URL = env("REDIS_URL")
 CACHES = {
@@ -37,4 +38,3 @@ if SENTRY_DSN:
 CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=["https://staging.rupaari.com"])
 CORS_ALLOW_CREDENTIALS = True
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=["https://staging.rupaari.com"])
-

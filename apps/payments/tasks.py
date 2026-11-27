@@ -1,4 +1,5 @@
 """Celery tasks for payment reconciliation."""
+
 import logging
 
 from celery import shared_task
@@ -14,4 +15,3 @@ def reconcile_payments():
     pending_payments = Payment.objects.filter(status=PaymentRecordStatus.CREATED)
     logger.info("Payment reconciliation run: checked %d pending records.", pending_payments.count())
     return True
-

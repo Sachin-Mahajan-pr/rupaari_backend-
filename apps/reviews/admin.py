@@ -1,4 +1,5 @@
 """Reviews admin registration with Unfold styling."""
+
 from django.contrib import admin, messages
 from unfold.admin import ModelAdmin
 
@@ -21,6 +22,3 @@ class ReviewAdmin(ModelAdmin):
     def action_reject_reviews(self, request, queryset):
         count = queryset.update(is_approved=False)
         self.message_user(request, f"Unapproved {count} review(s).", messages.SUCCESS)
-
-
-

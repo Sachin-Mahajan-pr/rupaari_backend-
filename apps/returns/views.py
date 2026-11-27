@@ -1,4 +1,5 @@
 """Views for customer returns and photo uploads."""
+
 from django.shortcuts import get_object_or_404
 from rest_framework import permissions, status
 from rest_framework.decorators import api_view, permission_classes
@@ -52,4 +53,3 @@ def return_photos_upload_view(request, return_id):
         return_obj.photos = current
         return_obj.save(update_fields=["photos"])
     return Response(ReturnRequestDetailSerializer(return_obj).data)
-

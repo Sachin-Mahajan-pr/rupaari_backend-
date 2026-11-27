@@ -1,4 +1,5 @@
 """Customers models: Profile, Addresses, Wishlist, Consent, and DPDP tracking."""
+
 from django.conf import settings
 from django.db import models
 
@@ -13,7 +14,10 @@ class AddressType(models.TextChoices):
 
 class Address(BaseModel):
     """Customer shipping and billing address validated against serviceable pin codes."""
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="addresses")
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="addresses"
+    )
     name = models.CharField(max_length=255)
     phone = models.CharField(max_length=20)
     line1 = models.CharField(max_length=255)
@@ -41,14 +45,21 @@ class Address(BaseModel):
     def save(self, *args, **kwargs):
         if self.is_default:
             # Clear default flag on user's other addresses
-            Address.objects.filter(user=self.user, is_default=True).exclude(pk=self.pk).update(is_default=False)
+            Address.objects.filter(user=self.user, is_default=True).exclude(pk=self.pk).update(
+                is_default=False
+            )
         super().save(*args, **kwargs)
 
 
 class Wishlist(BaseModel):
     """Customer wishlist items."""
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="wishlist_items")
-    product = models.ForeignKey("catalog.Product", on_delete=models.CASCADE, related_name="wishlisted_by")
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="wishlist_items"
+    )
+    product = models.ForeignKey(
+        "catalog.Product", on_delete=models.CASCADE, related_name="wishlisted_by"
+    )
 
     class Meta:
         unique_together = ("user", "product")
@@ -62,8 +73,13 @@ class Wishlist(BaseModel):
 
 class ConsentRecord(BaseModel):
     """Digital Personal Data Protection (DPDP) Act 2023 audit record."""
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="consent_records")
-    purpose = models.CharField(max_length=64, help_text="e.g., marketing_whatsapp, marketing_email, order_updates")
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="consent_records"
+    )
+    purpose = models.CharField(
+        max_length=64, help_text="e.g., marketing_whatsapp, marketing_email, order_updates"
+    )
     granted = models.BooleanField(default=True)
     ip_address = models.GenericIPAddressField(null=True, blank=True)
     user_agent = models.TextField(blank=True)
@@ -81,11 +97,18 @@ class ConsentRecord(BaseModel):
 
 class DeletionRequest(BaseModel):
     """DPDP Act Right to Erasure request tracking."""
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="deletion_requests")
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="deletion_requests"
+    )
     reason = models.TextField(blank=True)
     status = models.CharField(
         max_length=32,
-        choices=[("pending", "Pending Review"), ("completed", "Data Anonymized"), ("rejected", "Rejected")],
+        choices=[
+            ("pending", "Pending Review"),
+            ("completed", "Data Anonymized"),
+            ("rejected", "Rejected"),
+        ],
         default="pending",
     )
     processed_at = models.DateTimeField(null=True, blank=True)
@@ -95,4 +118,3 @@ class DeletionRequest(BaseModel):
         ordering = ["-created_at"]
         verbose_name = "DPDP Deletion Request"
         verbose_name_plural = "DPDP Deletion Requests"
-

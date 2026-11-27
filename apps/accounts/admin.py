@@ -1,4 +1,5 @@
 """Accounts admin registration with Unfold styling."""
+
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from unfold.admin import ModelAdmin
@@ -13,7 +14,15 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
     add_form = UserCreationForm
     change_password_form = AdminPasswordChangeForm
 
-    list_display = ["phone", "full_name", "email", "is_staff", "is_active", "phone_verified", "created_at"]
+    list_display = [
+        "phone",
+        "full_name",
+        "email",
+        "is_staff",
+        "is_active",
+        "phone_verified",
+        "created_at",
+    ]
     list_filter = ["is_staff", "is_superuser", "is_active", "phone_verified", "marketing_consent"]
     search_fields = ["phone", "email", "full_name"]
     ordering = ["-created_at"]
@@ -21,15 +30,24 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
     fieldsets = (
         (None, {"fields": ("phone", "password")}),
         ("Personal info", {"fields": ("full_name", "email", "google_id")}),
-        ("Verification & Consent", {"fields": ("phone_verified", "marketing_consent", "consent_at")}),
-        ("Permissions", {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")}),
+        (
+            "Verification & Consent",
+            {"fields": ("phone_verified", "marketing_consent", "consent_at")},
+        ),
+        (
+            "Permissions",
+            {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")},
+        ),
         ("Important dates", {"fields": ("last_login",)}),
     )
     add_fieldsets = (
-        (None, {
-            "classes": ("wide",),
-            "fields": ("phone", "full_name", "email", "password"),
-        }),
+        (
+            None,
+            {
+                "classes": ("wide",),
+                "fields": ("phone", "full_name", "email", "password"),
+            },
+        ),
     )
 
 
@@ -42,4 +60,3 @@ class UserSessionAdmin(ModelAdmin):
 
     def has_add_permission(self, request):
         return False
-

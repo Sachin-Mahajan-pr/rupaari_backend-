@@ -1,4 +1,5 @@
 """Notification delivery services and channel providers."""
+
 import logging
 from typing import Any, Dict, Optional
 
@@ -18,25 +19,39 @@ logger = logging.getLogger(__name__)
 
 
 class NotificationProviderInterface:
-    def send(self, recipient: str, template: Optional[NotificationTemplate], context: Dict[str, Any]) -> Dict[str, Any]:
+    def send(
+        self, recipient: str, template: Optional[NotificationTemplate], context: Dict[str, Any]
+    ) -> Dict[str, Any]:
         raise NotImplementedError
 
 
 class MockSMSProvider(NotificationProviderInterface):
-    def send(self, recipient: str, template: Optional[NotificationTemplate], context: Dict[str, Any]) -> Dict[str, Any]:
+    def send(
+        self, recipient: str, template: Optional[NotificationTemplate], context: Dict[str, Any]
+    ) -> Dict[str, Any]:
         logger.info("[MOCK SMS] To: %s | Message: %s", recipient, context.get("message") or context)
         return {"status": "sent", "message_id": f"sms_mock_{int(timezone.now().timestamp())}"}
 
 
 class MockWhatsAppProvider(NotificationProviderInterface):
-    def send(self, recipient: str, template: Optional[NotificationTemplate], context: Dict[str, Any]) -> Dict[str, Any]:
-        logger.info("[MOCK WHATSAPP] To: %s | Template: %s | Context: %s", recipient, getattr(template, 'template_id', 'custom'), context)
+    def send(
+        self, recipient: str, template: Optional[NotificationTemplate], context: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        logger.info(
+            "[MOCK WHATSAPP] To: %s | Template: %s | Context: %s",
+            recipient,
+            getattr(template, "template_id", "custom"),
+            context,
+        )
         return {"status": "sent", "message_id": f"wa_mock_{int(timezone.now().timestamp())}"}
 
 
 def send_otp_notification(phone: str, otp: str):
     """Sends OTP code via SMS with WhatsApp fallback."""
-    context = {"otp": otp, "message": f"<#> {otp} is your verification code for RUPAARI. Valid for 5 minutes. Rediscover Yourself."}
+    context = {
+        "otp": otp,
+        "message": f"<#> {otp} is your verification code for RUPAARI. Valid for 5 minutes. Rediscover Yourself.",
+    }
 
     # Try SMS first
     provider = MockSMSProvider()
@@ -77,7 +92,11 @@ def send_notification(
             send_mail(
                 subject=subject,
                 message=body,
-                from_email=settings.DEFAULT_FROM_EMAIL if hasattr(settings, "DEFAULT_FROM_EMAIL") else "care@rupaari.com",
+                from_email=(
+                    settings.DEFAULT_FROM_EMAIL
+                    if hasattr(settings, "DEFAULT_FROM_EMAIL")
+                    else "care@rupaari.com"
+                ),
                 recipient_list=[recipient],
                 fail_silently=False,
             )
@@ -106,7 +125,9 @@ def send_notification(
     return log
 
 
-def subscribe_newsletter(email: Optional[str] = None, phone: Optional[str] = None, source: str = "website_footer") -> Subscriber:
+def subscribe_newsletter(
+    email: Optional[str] = None, phone: Optional[str] = None, source: str = "website_footer"
+) -> Subscriber:
     """Idempotently registers a subscriber with DPDP consent timestamp."""
     sub, created = Subscriber.objects.get_or_create(
         email=email if email else None,
@@ -126,4 +147,3 @@ def subscribe_newsletter(email: Optional[str] = None, phone: Optional[str] = Non
         sub.unsubscribed_at = None
         sub.save()
     return sub
-

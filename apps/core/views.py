@@ -1,4 +1,5 @@
 """Core views: health check, site settings, and error test endpoints."""
+
 import logging
 
 from django.core.cache import cache
@@ -59,4 +60,3 @@ def health_check(request):
         health_status["status"] = "unhealthy"
 
     return Response(health_status, status=resp_code)
-

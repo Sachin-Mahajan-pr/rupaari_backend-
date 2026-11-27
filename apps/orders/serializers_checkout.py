@@ -1,4 +1,5 @@
 """Serializers for Checkout flow."""
+
 from rest_framework import serializers
 
 
@@ -29,4 +30,3 @@ class CheckoutPaySerializer(serializers.Serializer):
 class CheckoutCodOtpSerializer(serializers.Serializer):
     order_id = serializers.UUIDField()
     otp = serializers.CharField(max_length=6, min_length=6)
-

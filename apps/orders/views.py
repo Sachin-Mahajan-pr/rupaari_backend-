@@ -1,4 +1,5 @@
 """Views for Customer Orders, History, Cancellation, and Tracking."""
+
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from rest_framework import permissions, status
@@ -16,7 +17,9 @@ def order_list_view(request):
     """GET /api/v1/orders
     Lists authenticated customer orders with prefetching.
     """
-    orders = Order.objects.filter(user=request.user).prefetch_related("items").order_by("-created_at")
+    orders = (
+        Order.objects.filter(user=request.user).prefetch_related("items").order_by("-created_at")
+    )
     return Response(OrderListSerializer(orders, many=True).data)
 
 
@@ -70,11 +73,13 @@ def order_invoice_view(request, order_id):
     invoice = getattr(order, "invoice", None)
     if not invoice:
         from apps.orders.services import generate_invoice_for_order
+
         invoice = generate_invoice_for_order(order)
 
     # In production with WeasyPrint / S3, return file
     # Or generate a clean HTML/PDF response with escaped dynamic fields
     from django.utils.html import escape
+
     customer_name = escape(str((order.shipping_address or {}).get("name") or ""))
     customer_phone = escape(str(order.guest_phone or (order.user.phone if order.user else "")))
     html_content = f"""
@@ -109,7 +114,11 @@ def order_track_view(request):
 
     if not order_no or not identifier:
         return Response(
-            {"code": "missing_params", "message": "order_no and phone_or_email query parameters are required.", "details": None},
+            {
+                "code": "missing_params",
+                "message": "order_no and phone_or_email query parameters are required.",
+                "details": None,
+            },
             status=status.HTTP_400_BAD_REQUEST,
         )
 
@@ -120,7 +129,10 @@ def order_track_view(request):
     )
 
     if not order:
-        return Response({"code": "not_found", "message": "Order not found.", "details": None}, status=status.HTTP_404_NOT_FOUND)
+        return Response(
+            {"code": "not_found", "message": "Order not found.", "details": None},
+            status=status.HTTP_404_NOT_FOUND,
+        )
 
     # Verify exact phone match (last 10 digits, min 10 digits required) or exact email match
     id_digits = _normalize_phone_digits(identifier)
@@ -141,11 +153,20 @@ def order_track_view(request):
     matches_email = (
         (order.guest_email and identifier.lower() == order.guest_email.lower())
         or (order.user and order.user.email and identifier.lower() == order.user.email.lower())
-        or (order.shipping_address and identifier.lower() == (order.shipping_address.get("email") or "").lower())
+        or (
+            order.shipping_address
+            and identifier.lower() == (order.shipping_address.get("email") or "").lower()
+        )
     )
 
     if not (matches_phone or matches_email):
-        return Response({"code": "unauthorized", "message": "Verification failed for this order number.", "details": None}, status=status.HTTP_403_FORBIDDEN)
+        return Response(
+            {
+                "code": "unauthorized",
+                "message": "Verification failed for this order number.",
+                "details": None,
+            },
+            status=status.HTTP_403_FORBIDDEN,
+        )
 
     return Response(OrderDetailSerializer(order).data)
-

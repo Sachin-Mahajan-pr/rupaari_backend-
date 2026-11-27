@@ -1,6 +1,7 @@
 """Critical Test Scenario 4:
 Payment fails and the customer retries with another method.
 """
+
 import pytest
 
 from apps.inventory.models import Inventory
@@ -15,8 +16,12 @@ from tests.factories import OrderFactory, VariantFactory
 def test_payment_fails_then_customer_retries_and_succeeds():
     variant = VariantFactory(price_paise=1500000)
     inv = Inventory.objects.create(variant=variant, on_hand=1, reserved=0)
-    order = OrderFactory(total=1500000, status=OrderStatus.PENDING_PAYMENT, payment_status=PaymentStatus.UNPAID)
-    OrderItem.objects.create(order=order, variant=variant, sku=variant.sku, qty=1, unit_price=1500000)
+    order = OrderFactory(
+        total=1500000, status=OrderStatus.PENDING_PAYMENT, payment_status=PaymentStatus.UNPAID
+    )
+    OrderItem.objects.create(
+        order=order, variant=variant, sku=variant.sku, qty=1, unit_price=1500000
+    )
     reserve_stock(variant_id=str(variant.id), qty=1, order=order)
 
     provider_order_id = "order_mock_retry"
@@ -60,4 +65,3 @@ def test_payment_fails_then_customer_retries_and_succeeds():
     assert order.payment_status == PaymentStatus.CAPTURED
     assert inv.on_hand == 0
     assert inv.reserved == 0
-

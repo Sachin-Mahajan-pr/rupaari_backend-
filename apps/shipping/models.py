@@ -1,4 +1,5 @@
 """Logistics, Shipments, and Serviceability models for RUPAARI."""
+
 from django.db import models
 from django.utils import timezone
 
@@ -7,6 +8,7 @@ from apps.core.models import BaseModel
 
 class PincodeServiceability(BaseModel):
     """Pincode level delivery feasibility and COD eligibility."""
+
     pincode = models.CharField(max_length=10, unique=True, db_index=True)
     city = models.CharField(max_length=100)
     state = models.CharField(max_length=100)
@@ -39,11 +41,17 @@ class ShipmentStatus(models.TextChoices):
 
 class Shipment(BaseModel):
     """Outbound courier shipment for an order."""
+
     order = models.ForeignKey("orders.Order", on_delete=models.CASCADE, related_name="shipments")
     courier = models.CharField(max_length=64, default="Shiprocket")
     awb = models.CharField(max_length=128, unique=True, db_index=True)
     label_file = models.FileField(upload_to="shipments/labels/", blank=True, null=True)
-    status = models.CharField(max_length=32, choices=ShipmentStatus.choices, default=ShipmentStatus.MANIFESTED, db_index=True)
+    status = models.CharField(
+        max_length=32,
+        choices=ShipmentStatus.choices,
+        default=ShipmentStatus.MANIFESTED,
+        db_index=True,
+    )
     is_insured = models.BooleanField(default=False)
     insurance_amount_paise = models.PositiveIntegerField(default=0)
     pickup_at = models.DateTimeField(null=True, blank=True)
@@ -60,6 +68,7 @@ class Shipment(BaseModel):
 
 class ShipmentEvent(BaseModel):
     """Individual tracking events for a shipment."""
+
     shipment = models.ForeignKey(Shipment, on_delete=models.CASCADE, related_name="events")
     status = models.CharField(max_length=32)
     location = models.CharField(max_length=255, blank=True)
@@ -73,4 +82,3 @@ class ShipmentEvent(BaseModel):
 
     def __str__(self):
         return f"{self.shipment.awb} - {self.status} at {self.location}"
-

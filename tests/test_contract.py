@@ -1,4 +1,5 @@
 """Contract test verifying OpenAPI 3 schema validity."""
+
 from pathlib import Path
 
 import pytest
@@ -30,4 +31,3 @@ def test_openapi_schema_generation():
     schema_file = Path("docs/openapi_schema.yaml")
     assert schema_file.exists(), "Committed openapi_schema.yaml must exist."
     assert schema_file.stat().st_size > 1000
-

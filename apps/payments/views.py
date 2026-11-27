@@ -1,4 +1,5 @@
 """Views for payment verification and gateway callbacks."""
+
 from django.shortcuts import get_object_or_404
 from rest_framework import permissions, status
 from rest_framework.decorators import api_view, permission_classes
@@ -25,12 +26,18 @@ def payment_verify_view(request):
     def _execute(req):
         order_id = req.data.get("order_id")
         provider_order_id = req.data.get("razorpay_order_id") or req.data.get("provider_order_id")
-        provider_payment_id = req.data.get("razorpay_payment_id") or req.data.get("provider_payment_id")
+        provider_payment_id = req.data.get("razorpay_payment_id") or req.data.get(
+            "provider_payment_id"
+        )
         signature = req.data.get("razorpay_signature") or req.data.get("signature")
 
         if not all([order_id, provider_order_id, provider_payment_id, signature]):
             return Response(
-                {"code": "missing_params", "message": "order_id, razorpay_order_id, razorpay_payment_id, and signature are required.", "details": None},
+                {
+                    "code": "missing_params",
+                    "message": "order_id, razorpay_order_id, razorpay_payment_id, and signature are required.",
+                    "details": None,
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -80,7 +87,9 @@ def shipping_webhook_view(request):
     if not getattr(settings, "SHIPPING_SANDBOX_MODE", True) and expected_token:
         provided_token = request.headers.get("X-Shipping-Webhook-Token", "")
         if not hmac.compare_digest(expected_token, provided_token):
-            return Response({"error": "Invalid shipping webhook token."}, status=status.HTTP_403_FORBIDDEN)
+            return Response(
+                {"error": "Invalid shipping webhook token."}, status=status.HTTP_403_FORBIDDEN
+            )
 
     # Handles courier tracking events from Shiprocket / Delhivery
     awb = request.data.get("awb")
@@ -89,6 +98,7 @@ def shipping_webhook_view(request):
     if awb:
         from apps.orders.services import transition_order_status
         from apps.shipping.models import Shipment
+
         shipment = Shipment.objects.filter(awb=awb).select_related("order").first()
         if shipment:
             order = shipment.order
@@ -105,7 +115,9 @@ def shipping_webhook_view(request):
 
             if target_status:
                 try:
-                    transition_order_status(order=order, to_status=target_status, actor_type="courier", actor="webhook")
+                    transition_order_status(
+                        order=order, to_status=target_status, actor_type="courier", actor="webhook"
+                    )
                 except OrderStateTransitionError:
                     # Idempotent handling for duplicate or out-of-order courier callbacks
                     pass
@@ -125,4 +137,3 @@ def whatsapp_webhook_view(request):
 def cms_webhook_view(request):
     """POST /api/v1/webhooks/cms"""
     return Response({"status": "received"})
-

@@ -1,4 +1,5 @@
 """Custom back-office admin APIs for staff."""
+
 import secrets
 
 from rest_framework import permissions, status
@@ -38,17 +39,22 @@ def admin_bulk_shipments_view(request):
     created_shipments = []
     for order in packed_orders:
         shipment = create_order_shipment(order, actor=request.user)
-        created_shipments.append({
-            "order_no": order.order_no,
-            "awb": shipment.awb,
-            "courier": shipment.courier,
-        })
+        created_shipments.append(
+            {
+                "order_no": order.order_no,
+                "awb": shipment.awb,
+                "courier": shipment.courier,
+            }
+        )
 
-    return Response({
-        "status": "success",
-        "count": len(created_shipments),
-        "shipments": created_shipments,
-    }, status=status.HTTP_200_OK)
+    return Response(
+        {
+            "status": "success",
+            "count": len(created_shipments),
+            "shipments": created_shipments,
+        },
+        status=status.HTTP_200_OK,
+    )
 
 
 @api_view(["POST"])
@@ -62,9 +68,10 @@ def admin_signed_upload_view(request):
 
     unique_key = f"catalog/uploads/{secrets.token_hex(8)}_{file_name}"
     # In local development or S3
-    return Response({
-        "upload_url": f"/media/{unique_key}",
-        "file_key": unique_key,
-        "fields": {},
-    })
-
+    return Response(
+        {
+            "upload_url": f"/media/{unique_key}",
+            "file_key": unique_key,
+            "fields": {},
+        }
+    )

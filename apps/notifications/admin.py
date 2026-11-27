@@ -1,4 +1,5 @@
 """Notifications admin registration with Unfold styling."""
+
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 
@@ -14,7 +15,15 @@ class NotificationTemplateAdmin(ModelAdmin):
 
 @admin.register(NotificationLog)
 class NotificationLogAdmin(ModelAdmin):
-    list_display = ["recipient", "channel", "event", "status", "provider_message_id", "created_at", "sent_at"]
+    list_display = [
+        "recipient",
+        "channel",
+        "event",
+        "status",
+        "provider_message_id",
+        "created_at",
+        "sent_at",
+    ]
     list_filter = ["channel", "event", "status", "created_at"]
     search_fields = ["recipient", "provider_message_id", "error_message"]
     readonly_fields = [f.name for f in NotificationLog._meta.fields]
@@ -25,7 +34,14 @@ class NotificationLogAdmin(ModelAdmin):
 
 @admin.register(Subscriber)
 class SubscriberAdmin(ModelAdmin):
-    list_display = ["email", "phone", "consent_email", "consent_whatsapp", "source", "created_at", "unsubscribed_at"]
+    list_display = [
+        "email",
+        "phone",
+        "consent_email",
+        "consent_whatsapp",
+        "source",
+        "created_at",
+        "unsubscribed_at",
+    ]
     list_filter = ["consent_email", "consent_whatsapp", "source", "created_at"]
     search_fields = ["email", "phone"]
-

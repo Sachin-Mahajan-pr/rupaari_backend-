@@ -1,4 +1,5 @@
 """Views for Catalogue: Products, Collections, and dynamic filter Facets."""
+
 from django.core.cache import cache
 from django.db.models import Count
 from django_filters.rest_framework import DjangoFilterBackend
@@ -17,6 +18,7 @@ from apps.catalog.serializers import (
 
 class ProductViewSet(viewsets.ReadOnlyModelViewSet):
     """Storefront product catalogue with caching, filtering, search, and ordering."""
+
     lookup_field = "slug"
     permission_classes = [permissions.AllowAny]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
@@ -32,13 +34,11 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
             qs = qs.filter(status=ProductStatus.LIVE)
 
         # Optimize queries to prevent N+1 queries (assertNumQueries compliance)
-        return (
-            qs.prefetch_related(
-                "media",
-                "variants",
-                "variants__inventory",
-                "collections",
-            )
+        return qs.prefetch_related(
+            "media",
+            "variants",
+            "variants__inventory",
+            "collections",
         )
 
     def get_serializer_class(self):
@@ -49,6 +49,7 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
 
 class CollectionViewSet(viewsets.ReadOnlyModelViewSet):
     """Storefront collections list and detail."""
+
     lookup_field = "slug"
     permission_classes = [permissions.AllowAny]
     serializer_class = CollectionSerializer
@@ -90,9 +91,7 @@ def facets_view(request):
         .order_by("-count")
     )
     colors = list(
-        live_products.values("primary_color")
-        .annotate(count=Count("id"))
-        .order_by("-count")
+        live_products.values("primary_color").annotate(count=Count("id")).order_by("-count")
     )
     zari_types = list(
         live_products.filter(zari_type__gt="")
@@ -149,7 +148,16 @@ def facets_view(request):
         "sleeves": sleeves,
         "kurti_lengths": kurti_lengths,
         "fabrics": fabrics,
-        "occasions": ["wedding", "bridal", "festive", "puja", "evening", "gifting", "daily_wear", "office_wear"],
+        "occasions": [
+            "wedding",
+            "bridal",
+            "festive",
+            "puja",
+            "evening",
+            "gifting",
+            "daily_wear",
+            "office_wear",
+        ],
         "stock_models": ["one_of_one", "multi", "made_to_order"],
         "price_ranges": [
             {"label": "Under ₹15,000", "min": 0, "max": 1500000},
@@ -160,4 +168,3 @@ def facets_view(request):
     }
     cache.set(cache_key, facets_data, timeout=300)  # 5 min cache
     return Response(facets_data)
-

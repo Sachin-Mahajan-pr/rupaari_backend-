@@ -1,6 +1,7 @@
 """Critical Test Scenario 2:
 Payment succeeds but browser closes before redirect -> webhook still confirms order.
 """
+
 import json
 
 import pytest
@@ -18,8 +19,12 @@ def test_payment_succeeds_browser_closes_webhook_confirms():
     # 1. Setup order in PENDING_PAYMENT status with reserved stock
     variant = VariantFactory(price_paise=3500000)
     inv = Inventory.objects.create(variant=variant, on_hand=1, reserved=0)
-    order = OrderFactory(total=3500000, status=OrderStatus.PENDING_PAYMENT, payment_status=PaymentStatus.UNPAID)
-    OrderItem.objects.create(order=order, variant=variant, sku=variant.sku, qty=1, unit_price=3500000)
+    order = OrderFactory(
+        total=3500000, status=OrderStatus.PENDING_PAYMENT, payment_status=PaymentStatus.UNPAID
+    )
+    OrderItem.objects.create(
+        order=order, variant=variant, sku=variant.sku, qty=1, unit_price=3500000
+    )
 
     reserve_stock(variant_id=str(variant.id), qty=1, order=order)
     inv.refresh_from_db()
@@ -35,21 +40,23 @@ def test_payment_succeeds_browser_closes_webhook_confirms():
     )
 
     # 2. Browser closes! Webhook delivers 'payment.captured'
-    webhook_payload = json.dumps({
-        "event": "payment.captured",
-        "payload": {
-            "payment": {
-                "entity": {
-                    "id": "pay_mock_webhook_999",
-                    "order_id": provider_order_id,
-                    "amount": 3500000,
-                    "currency": "INR",
-                    "status": "captured",
-                    "method": "upi",
+    webhook_payload = json.dumps(
+        {
+            "event": "payment.captured",
+            "payload": {
+                "payment": {
+                    "entity": {
+                        "id": "pay_mock_webhook_999",
+                        "order_id": provider_order_id,
+                        "amount": 3500000,
+                        "currency": "INR",
+                        "status": "captured",
+                        "method": "upi",
+                    }
                 }
-            }
+            },
         }
-    }).encode("utf-8")
+    ).encode("utf-8")
 
     result = process_razorpay_webhook_payload(
         payload_bytes=webhook_payload,
@@ -66,4 +73,3 @@ def test_payment_succeeds_browser_closes_webhook_confirms():
     assert order.payment_status == PaymentStatus.CAPTURED
     assert inv.on_hand == 0
     assert inv.reserved == 0
-

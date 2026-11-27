@@ -1,4 +1,5 @@
 """Staff roles and permissions definition for RUPAARI."""
+
 from django.contrib.auth.models import Group
 
 STAFF_ROLES = [
@@ -21,4 +22,3 @@ def setup_staff_roles():
 
     # Assign broad or granular permissions if models exist
     return groups
-

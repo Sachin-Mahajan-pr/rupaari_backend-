@@ -1,4 +1,5 @@
 """Customer admin registration with Unfold styling."""
+
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 
@@ -34,4 +35,3 @@ class DeletionRequestAdmin(ModelAdmin):
     list_display = ["user", "status", "created_at", "processed_at"]
     list_filter = ["status", "created_at"]
     search_fields = ["user__phone", "reason"]
-

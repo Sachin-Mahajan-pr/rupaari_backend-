@@ -1,4 +1,5 @@
 """Serializers for Orders, OrderItems, OrderEvents, and Tracking."""
+
 from rest_framework import serializers
 
 from apps.orders.models import Order, OrderEvent, OrderItem
@@ -86,4 +87,3 @@ class OrderDetailSerializer(serializers.ModelSerializer):
 
     def get_invoice_number(self, obj):
         return obj.invoice.invoice_number if hasattr(obj, "invoice") else None
-

@@ -1,4 +1,5 @@
 """Development settings for RUPAARI."""
+
 from .base import *
 
 DEBUG = True
@@ -8,9 +9,7 @@ ALLOWED_HOSTS = ["*"]
 # Database configuration: Postgres if DATABASE_URL is provided, fallback to SQLite for local tests
 DATABASE_URL = env("DATABASE_URL", default=None)
 if DATABASE_URL:
-    DATABASES = {
-        "default": env.db("DATABASE_URL")
-    }
+    DATABASES = {"default": env.db("DATABASE_URL")}
 else:
     DATABASES = {
         "default": {
@@ -50,4 +49,3 @@ AUTH_PASSWORD_VALIDATORS = []
 
 # Media settings
 DEFAULT_FILE_STORAGE = "django.core.files.storage.FileSystemStorage"
-

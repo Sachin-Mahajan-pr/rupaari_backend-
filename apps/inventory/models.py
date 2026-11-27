@@ -1,4 +1,5 @@
 """Inventory and Stock Movement models for RUPAARI."""
+
 from django.conf import settings
 from django.db import models
 
@@ -7,11 +8,22 @@ from apps.core.models import BaseModel
 
 class Inventory(BaseModel):
     """Real-time inventory levels per variant with database-level safety constraint."""
-    variant = models.OneToOneField("catalog.Variant", on_delete=models.PROTECT, related_name="inventory")
+
+    variant = models.OneToOneField(
+        "catalog.Variant", on_delete=models.PROTECT, related_name="inventory"
+    )
     on_hand = models.PositiveIntegerField(default=0, help_text="Total physical pieces in warehouse")
-    reserved = models.PositiveIntegerField(default=0, help_text="Pieces currently locked in active checkouts")
-    reorder_level = models.PositiveIntegerField(default=1, help_text="Threshold to trigger low stock alerts")
-    location = models.CharField(max_length=64, default="Chennai Central Vault", help_text="Physical rack or warehouse location")
+    reserved = models.PositiveIntegerField(
+        default=0, help_text="Pieces currently locked in active checkouts"
+    )
+    reorder_level = models.PositiveIntegerField(
+        default=1, help_text="Threshold to trigger low stock alerts"
+    )
+    location = models.CharField(
+        max_length=64,
+        default="Chennai Central Vault",
+        help_text="Physical rack or warehouse location",
+    )
 
     class Meta:
         verbose_name = "Inventory Level"
@@ -47,11 +59,18 @@ class MovementType(models.TextChoices):
 
 class StockMovement(BaseModel):
     """Immutable, append-only stock transaction ledger."""
-    variant = models.ForeignKey("catalog.Variant", on_delete=models.PROTECT, related_name="stock_movements")
+
+    variant = models.ForeignKey(
+        "catalog.Variant", on_delete=models.PROTECT, related_name="stock_movements"
+    )
     type = models.CharField(max_length=32, choices=MovementType.choices, db_index=True)
     qty = models.IntegerField(help_text="Signed or unsigned quantity affected")
-    ref_type = models.CharField(max_length=64, blank=True, help_text="e.g. order, return, adjustment_audit")
-    ref_id = models.CharField(max_length=128, blank=True, help_text="UUID or reference number of associated entity")
+    ref_type = models.CharField(
+        max_length=64, blank=True, help_text="e.g. order, return, adjustment_audit"
+    )
+    ref_id = models.CharField(
+        max_length=128, blank=True, help_text="UUID or reference number of associated entity"
+    )
     actor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -72,4 +91,3 @@ class StockMovement(BaseModel):
 
     def __str__(self):
         return f"[{self.type.upper()}] {self.qty}x {self.variant.sku} ({self.created_at:%Y-%m-%d %H:%M})"
-

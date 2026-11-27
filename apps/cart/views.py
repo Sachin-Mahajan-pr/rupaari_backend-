@@ -1,4 +1,5 @@
 """Views for Shopping Bag operations."""
+
 from rest_framework import permissions, status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
@@ -43,7 +44,10 @@ def bag_item_add_view(request):
     gift_message = request.data.get("gift_message", "")
 
     if not variant_id:
-        return Response({"code": "invalid_input", "message": "variant_id is required.", "details": None}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            {"code": "invalid_input", "message": "variant_id is required.", "details": None},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
 
     add_item_to_bag(
         bag=bag,
@@ -60,6 +64,7 @@ def bag_item_add_view(request):
 def bag_item_detail_view(request, item_id):
     """PATCH /api/v1/bag/items/{id} and DELETE /api/v1/bag/items/{id}"""
     from apps.cart.models import BagItem
+
     bag = _get_bag_from_request(request)
     if request.method == "DELETE":
         removed = remove_bag_item(item_id, bag=bag)
@@ -101,7 +106,10 @@ def bag_coupon_view(request):
 
     code = request.data.get("code")
     if not code:
-        return Response({"code": "invalid_input", "message": "Coupon code is required.", "details": None}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            {"code": "invalid_input", "message": "Coupon code is required.", "details": None},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
 
     apply_coupon(bag, code)
     return Response(revalidate_bag(bag))
@@ -115,9 +123,11 @@ def bag_merge_view(request):
     """
     guest_token = request.data.get("guest_token") or request.headers.get("X-Guest-Token")
     if not guest_token:
-        return Response({"code": "invalid_input", "message": "guest_token is required.", "details": None}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            {"code": "invalid_input", "message": "guest_token is required.", "details": None},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
 
     merge_guest_bag(request.user, guest_token)
     user_bag = get_or_create_bag(user=request.user)
     return Response(revalidate_bag(user_bag))
-

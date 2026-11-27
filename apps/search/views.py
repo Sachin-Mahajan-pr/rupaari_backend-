@@ -1,4 +1,5 @@
 """Views for Search and Autocomplete."""
+
 from rest_framework import permissions
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
@@ -26,11 +27,13 @@ def search_view(request):
 
     results = search_service.search(query=q, user=user, ip=ip)
     serializer = ProductListSerializer(results, many=True)
-    return Response({
-        "query": q,
-        "count": len(results),
-        "results": serializer.data,
-    })
+    return Response(
+        {
+            "query": q,
+            "count": len(results),
+            "results": serializer.data,
+        }
+    )
 
 
 @api_view(["GET"])
@@ -41,8 +44,9 @@ def suggest_view(request):
     """
     q = request.query_params.get("q", "").strip()
     suggestions = search_service.suggest(query=q)
-    return Response({
-        "query": q,
-        "suggestions": suggestions,
-    })
-
+    return Response(
+        {
+            "query": q,
+            "suggestions": suggestions,
+        }
+    )

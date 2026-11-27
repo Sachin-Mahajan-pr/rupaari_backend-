@@ -1,4 +1,5 @@
 """FactoryBoy fixtures for RUPAARI models."""
+
 import factory
 
 from apps.accounts.models import User
@@ -116,4 +117,3 @@ class OrderFactory(factory.django.DjangoModelFactory):
         "state": "Tamil Nadu",
         "pincode": "600001",
     }
-

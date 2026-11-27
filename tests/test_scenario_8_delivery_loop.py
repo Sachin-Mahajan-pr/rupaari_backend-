@@ -1,6 +1,7 @@
 """Critical Test Scenario 8:
 Courier marks delivery failed and later re-attempts (delivery retry loop).
 """
+
 import pytest
 
 from apps.orders.models import OrderStatus
@@ -13,7 +14,9 @@ def test_courier_delivery_failed_then_reattempt_and_delivered():
     order = OrderFactory(status=OrderStatus.SHIPPED)
 
     # 1. Out for delivery
-    transition_order_status(order=order, to_status=OrderStatus.OUT_FOR_DELIVERY, actor_type="courier")
+    transition_order_status(
+        order=order, to_status=OrderStatus.OUT_FOR_DELIVERY, actor_type="courier"
+    )
     assert order.status == OrderStatus.OUT_FOR_DELIVERY
 
     # 2. First attempt failed (e.g. Customer premises closed)
@@ -46,4 +49,3 @@ def test_courier_delivery_failed_then_reattempt_and_delivered():
     events = list(order.events.values_list("to_status", flat=True))
     assert OrderStatus.DELIVERY_FAILED in events
     assert OrderStatus.DELIVERED in events
-

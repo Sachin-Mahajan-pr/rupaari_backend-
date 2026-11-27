@@ -1,4 +1,5 @@
 """URL patterns for customer orders and tracking."""
+
 from django.urls import path
 
 from apps.orders.views import (

@@ -1,4 +1,5 @@
 """Cookie and header based JWT authentication for RUPAARI."""
+
 from typing import Optional, Tuple
 
 from django.conf import settings
@@ -9,6 +10,7 @@ from rest_framework_simplejwt.tokens import Token
 
 class CookieJWTAuthentication(JWTAuthentication):
     """Extends DRF SimpleJWT to inspect both httpOnly cookies and Authorization headers."""
+
     def authenticate(self, request: Request) -> Optional[Tuple[object, Token]]:
         # 1. Try standard Authorization header (Bearer <token>)
         header = self.get_header(request)
@@ -41,7 +43,6 @@ try:
                 "in": "cookie",
                 "name": settings.SIMPLE_JWT.get("AUTH_COOKIE", "access_token"),
             }
+
 except ImportError:
     pass
-
-

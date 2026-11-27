@@ -1,4 +1,5 @@
 """Serializers for customer profile, addresses, and wishlist."""
+
 from rest_framework import serializers
 
 from apps.accounts.models import User
@@ -56,7 +57,15 @@ class WishlistSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Wishlist
-        fields = ["id", "product", "product_title", "product_slug", "primary_image", "price_paise", "created_at"]
+        fields = [
+            "id",
+            "product",
+            "product_title",
+            "product_slug",
+            "primary_image",
+            "price_paise",
+            "created_at",
+        ]
         read_only_fields = ["id", "created_at"]
 
     def get_primary_image(self, obj):
@@ -73,4 +82,3 @@ class DeletionRequestSerializer(serializers.ModelSerializer):
         model = DeletionRequest
         fields = ["id", "reason", "status", "created_at"]
         read_only_fields = ["id", "status", "created_at"]
-

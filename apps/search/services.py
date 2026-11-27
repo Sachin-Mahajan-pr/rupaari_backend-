@@ -1,4 +1,5 @@
 """Search service interface and PostgreSQL full-text/trigram implementation with Saree synonyms."""
+
 import logging
 from typing import List
 
@@ -26,6 +27,7 @@ SAREE_SYNONYMS = {
 
 class SearchServiceInterface:
     """Pluggable search interface allowing seamless swap to Meilisearch/Elasticsearch later."""
+
     def search(self, query: str, user=None, ip: str = "") -> List[Product]:
         raise NotImplementedError
 
@@ -52,15 +54,15 @@ class PostgresSearchService(SearchServiceInterface):
         query_filter = Q()
         for term in expanded_terms:
             query_filter |= (
-                Q(title__icontains=term) |
-                Q(weave__icontains=term) |
-                Q(region__icontains=term) |
-                Q(fabric__icontains=term) |
-                Q(motifs__icontains=term) |
-                Q(primary_color__icontains=term) |
-                Q(secondary_color__icontains=term) |
-                Q(description__icontains=term) |
-                Q(story__icontains=term)
+                Q(title__icontains=term)
+                | Q(weave__icontains=term)
+                | Q(region__icontains=term)
+                | Q(fabric__icontains=term)
+                | Q(motifs__icontains=term)
+                | Q(primary_color__icontains=term)
+                | Q(secondary_color__icontains=term)
+                | Q(description__icontains=term)
+                | Q(story__icontains=term)
             )
 
         results = list(
@@ -91,14 +93,20 @@ class PostgresSearchService(SearchServiceInterface):
         suggestions = set()
 
         # Check titles
-        for title in Product.objects.filter(status=ProductStatus.LIVE, title__icontains=term).values_list("title", flat=True)[:5]:
+        for title in Product.objects.filter(
+            status=ProductStatus.LIVE, title__icontains=term
+        ).values_list("title", flat=True)[:5]:
             suggestions.add(title)
 
         # Check weaves & regions
-        for weave in Product.objects.filter(status=ProductStatus.LIVE, weave__icontains=term).values_list("weave", flat=True)[:3]:
+        for weave in Product.objects.filter(
+            status=ProductStatus.LIVE, weave__icontains=term
+        ).values_list("weave", flat=True)[:3]:
             suggestions.add(f"{weave} Silk Saree")
 
-        for reg in Product.objects.filter(status=ProductStatus.LIVE, region__icontains=term).values_list("region", flat=True)[:3]:
+        for reg in Product.objects.filter(
+            status=ProductStatus.LIVE, region__icontains=term
+        ).values_list("region", flat=True)[:3]:
             suggestions.add(f"Sarees from {reg}")
 
         return sorted(list(suggestions))[:8]
@@ -106,4 +114,3 @@ class PostgresSearchService(SearchServiceInterface):
 
 # Default active search provider
 search_service = PostgresSearchService()
-

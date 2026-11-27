@@ -1,4 +1,5 @@
 """Customer profile, addresses, wishlist, and DPDP views."""
+
 from django.shortcuts import get_object_or_404
 from rest_framework import status, viewsets
 from rest_framework.decorators import api_view, permission_classes
@@ -33,6 +34,7 @@ def me_profile_view(request):
 
 class AddressViewSet(viewsets.ModelViewSet):
     """CRUD viewset for customer addresses with owner-level isolation."""
+
     serializer_class = AddressSerializer
     permission_classes = [IsAuthenticated]
 
@@ -55,10 +57,16 @@ def wishlist_list_add_view(request):
     if request.method == "POST":
         product_id = request.data.get("product_id") or request.data.get("product")
         if not product_id:
-            return Response({"code": "invalid_input", "message": "product_id is required.", "details": None}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"code": "invalid_input", "message": "product_id is required.", "details": None},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         product = get_object_or_404(Product, id=product_id)
         item, created = Wishlist.objects.get_or_create(user=request.user, product=product)
-        return Response(WishlistSerializer(item).data, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
+        return Response(
+            WishlistSerializer(item).data,
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
 
     items = Wishlist.objects.filter(user=request.user).select_related("product")
     return Response(WishlistSerializer(items, many=True).data)
@@ -71,7 +79,10 @@ def wishlist_remove_view(request, product_id):
     deleted_count, _ = Wishlist.objects.filter(user=request.user, product_id=product_id).delete()
     if deleted_count > 0:
         return Response({"status": "removed"}, status=status.HTTP_200_OK)
-    return Response({"code": "not_found", "message": "Item was not in wishlist.", "details": None}, status=status.HTTP_404_NOT_FOUND)
+    return Response(
+        {"code": "not_found", "message": "Item was not in wishlist.", "details": None},
+        status=status.HTTP_404_NOT_FOUND,
+    )
 
 
 @api_view(["GET"])
@@ -88,6 +99,7 @@ def delete_request_view(request):
     """POST /api/v1/me/delete-request (DPDP Act Right to Erasure)"""
     serializer = DeletionRequestSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
-    req_obj = request_dpdp_deletion(request.user, reason=serializer.validated_data.get("reason", ""))
+    req_obj = request_dpdp_deletion(
+        request.user, reason=serializer.validated_data.get("reason", "")
+    )
     return Response(DeletionRequestSerializer(req_obj).data, status=status.HTTP_201_CREATED)
-

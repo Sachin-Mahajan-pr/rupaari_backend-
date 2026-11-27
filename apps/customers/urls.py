@@ -1,4 +1,5 @@
 """URL patterns for customer profile, addresses, wishlist, and DPDP."""
+
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
@@ -21,6 +22,4 @@ urlpatterns = [
     path("data-export", data_export_view, name="me-data-export"),
     path("delete-request", delete_request_view, name="me-delete-request"),
     path("", include(router.urls)),
-
 ]
-

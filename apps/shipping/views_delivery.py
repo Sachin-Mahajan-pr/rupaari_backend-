@@ -1,4 +1,5 @@
 """Views for delivery checks and serviceability."""
+
 from rest_framework import permissions
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
@@ -14,4 +15,3 @@ def delivery_check_view(request):
     product = request.query_params.get("product")
     result = check_delivery(pincode=pincode, product_slug=product)
     return Response(result)
-

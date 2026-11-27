@@ -2,6 +2,7 @@
 Reservation expires while paying.
 Handles late payment: reclaims piece if still free, or initiates auto-refund if already taken.
 """
+
 import pytest
 
 from apps.inventory.models import Inventory
@@ -17,8 +18,12 @@ from tests.factories import OrderFactory, VariantFactory
 def test_reservation_expires_piece_still_free_reclaims_and_confirms():
     variant = VariantFactory(price_paise=2800000)
     inv = Inventory.objects.create(variant=variant, on_hand=1, reserved=0)
-    order = OrderFactory(total=2800000, status=OrderStatus.PENDING_PAYMENT, payment_status=PaymentStatus.UNPAID)
-    OrderItem.objects.create(order=order, variant=variant, sku=variant.sku, qty=1, unit_price=2800000)
+    order = OrderFactory(
+        total=2800000, status=OrderStatus.PENDING_PAYMENT, payment_status=PaymentStatus.UNPAID
+    )
+    OrderItem.objects.create(
+        order=order, variant=variant, sku=variant.sku, qty=1, unit_price=2800000
+    )
     reserve_stock(variant_id=str(variant.id), qty=1, order=order)
 
     # 1. Reservation timeout fires
@@ -50,8 +55,12 @@ def test_reservation_expires_piece_still_free_reclaims_and_confirms():
 def test_reservation_expires_piece_taken_by_another_buyer_auto_refunds():
     variant = VariantFactory(price_paise=2800000)
     inv = Inventory.objects.create(variant=variant, on_hand=1, reserved=0)
-    order1 = OrderFactory(total=2800000, status=OrderStatus.PENDING_PAYMENT, payment_status=PaymentStatus.UNPAID)
-    OrderItem.objects.create(order=order1, variant=variant, sku=variant.sku, qty=1, unit_price=2800000)
+    order1 = OrderFactory(
+        total=2800000, status=OrderStatus.PENDING_PAYMENT, payment_status=PaymentStatus.UNPAID
+    )
+    OrderItem.objects.create(
+        order=order1, variant=variant, sku=variant.sku, qty=1, unit_price=2800000
+    )
     reserve_stock(variant_id=str(variant.id), qty=1, order=order1)
 
     # Order 1 times out
@@ -60,8 +69,12 @@ def test_reservation_expires_piece_taken_by_another_buyer_auto_refunds():
     assert order1.status == OrderStatus.EXPIRED
 
     # Order 2 immediately buys the newly freed piece
-    order2 = OrderFactory(total=2800000, status=OrderStatus.CONFIRMED, payment_status=PaymentStatus.CAPTURED)
-    OrderItem.objects.create(order=order2, variant=variant, sku=variant.sku, qty=1, unit_price=2800000)
+    order2 = OrderFactory(
+        total=2800000, status=OrderStatus.CONFIRMED, payment_status=PaymentStatus.CAPTURED
+    )
+    OrderItem.objects.create(
+        order=order2, variant=variant, sku=variant.sku, qty=1, unit_price=2800000
+    )
     inv.on_hand = 0
     inv.reserved = 0
     inv.save()
@@ -77,4 +90,3 @@ def test_reservation_expires_piece_taken_by_another_buyer_auto_refunds():
     assert res["status"] == "auto_refunded"
     payment_rec = Payment.objects.get(provider_payment_id="pay_late_conflict_999")
     assert payment_rec.status == PaymentRecordStatus.REFUNDED
-

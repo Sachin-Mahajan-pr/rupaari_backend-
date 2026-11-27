@@ -2,6 +2,7 @@
 50 buyers race for one one-of-one saree -> exactly one succeeds.
 Verified via concurrent threads and row-level select_for_update locking.
 """
+
 import concurrent.futures
 
 import pytest
@@ -56,11 +57,12 @@ def test_fifty_buyers_race_for_one_of_one_saree():
 
     # 2. Strict Assertions: Exactly 1 succeeded, 49 conflicted, 0 unexpected errors
     assert len(errors) == 0, f"Unexpected errors: {errors}"
-    assert success_count == 1, f"Expected exactly 1 buyer to succeed, but {success_count} succeeded!"
+    assert (
+        success_count == 1
+    ), f"Expected exactly 1 buyer to succeed, but {success_count} succeeded!"
     assert conflict_count == 49, f"Expected 49 conflicts, got {conflict_count}"
 
     # Verify database state
     inv.refresh_from_db()
     assert inv.reserved == 1
     assert inv.available_qty == 0
-

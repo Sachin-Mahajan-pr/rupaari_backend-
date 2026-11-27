@@ -6,6 +6,7 @@ Simulates high-velocity festival drop traffic:
 - Adding one-of-one sarees to shopping bag
 - High-concurrency checkout race on limited inventory (verifying 201 Created vs 409 Stock Conflict)
 """
+
 import uuid
 
 from locust import HttpUser, between, tag, task
@@ -29,7 +30,12 @@ class SareeShopperUser(HttpUser):
     @tag("browse")
     def browse_catalogue(self):
         """Browses catalog list with filters and facets."""
-        with self.client.get("/api/v1/products/?fabric=Pure+Mulberry+Silk", headers=self.headers, name="/products?fabric=Pure+Mulberry+Silk", catch_response=True) as resp:
+        with self.client.get(
+            "/api/v1/products/?fabric=Pure+Mulberry+Silk",
+            headers=self.headers,
+            name="/products?fabric=Pure+Mulberry+Silk",
+            catch_response=True,
+        ) as resp:
             if resp.status_code == 200:
                 data = resp.json()
                 results = data.get("results", [])
@@ -49,8 +55,14 @@ class SareeShopperUser(HttpUser):
         """Simulates full-text search with saree synonym expansion."""
         queries = ["Kanchipuram", "Kanjivaram", "Brocade", "Temple Border", "Kasavu"]
         import random
+
         q = random.choice(queries)
-        with self.client.get(f"/api/v1/search?q={q}", headers=self.headers, name="/search?q=[query]", catch_response=True) as resp:
+        with self.client.get(
+            f"/api/v1/search?q={q}",
+            headers=self.headers,
+            name="/search?q=[query]",
+            catch_response=True,
+        ) as resp:
             if resp.status_code == 200:
                 resp.success()
             else:
@@ -61,7 +73,12 @@ class SareeShopperUser(HttpUser):
     def view_product_detail(self):
         """Views rich product details and heritage story."""
         slug = self.product_slug or "royal-kanjivaram-brocade"
-        with self.client.get(f"/api/v1/products/{slug}/", headers=self.headers, name="/products/[slug]/", catch_response=True) as resp:
+        with self.client.get(
+            f"/api/v1/products/{slug}/",
+            headers=self.headers,
+            name="/products/[slug]/",
+            catch_response=True,
+        ) as resp:
             if resp.status_code == 200:
                 resp.success()
             elif resp.status_code == 404:
@@ -75,8 +92,14 @@ class SareeShopperUser(HttpUser):
         """Checks delivery timeline and COD eligibility."""
         pincodes = ["600001", "560001", "500001", "400001", "110001"]
         import random
+
         pin = random.choice(pincodes)
-        with self.client.get(f"/api/v1/delivery/check?pincode={pin}", headers=self.headers, name="/delivery/check?pincode=[pin]", catch_response=True) as resp:
+        with self.client.get(
+            f"/api/v1/delivery/check?pincode={pin}",
+            headers=self.headers,
+            name="/delivery/check?pincode=[pin]",
+            catch_response=True,
+        ) as resp:
             if resp.status_code == 200:
                 resp.success()
             else:
@@ -94,7 +117,13 @@ class SareeShopperUser(HttpUser):
             "qty": 1,
             "gift_wrap": False,
         }
-        with self.client.post("/api/v1/bag/items", json=payload, headers=self.headers, name="/bag/items", catch_response=True) as resp:
+        with self.client.post(
+            "/api/v1/bag/items",
+            json=payload,
+            headers=self.headers,
+            name="/bag/items",
+            catch_response=True,
+        ) as resp:
             if resp.status_code in (200, 201):
                 resp.success()
             elif resp.status_code == 409:
@@ -132,7 +161,13 @@ class SareeShopperUser(HttpUser):
             "utm_source": "locust_load_test",
         }
 
-        with self.client.post("/api/v1/checkout/start", json=payload, headers=headers, name="/checkout/start", catch_response=True) as resp:
+        with self.client.post(
+            "/api/v1/checkout/start",
+            json=payload,
+            headers=headers,
+            name="/checkout/start",
+            catch_response=True,
+        ) as resp:
             if resp.status_code == 201:
                 # Successfully secured the saree reservation
                 resp.success()
@@ -144,4 +179,3 @@ class SareeShopperUser(HttpUser):
                 resp.success()
             else:
                 resp.failure(f"Unexpected checkout failure: {resp.status_code} - {resp.text}")
-

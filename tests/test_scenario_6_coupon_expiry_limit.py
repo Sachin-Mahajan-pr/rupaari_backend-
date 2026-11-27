@@ -1,6 +1,7 @@
 """Critical Test Scenario 6:
 Coupon expires or hits its limit during checkout.
 """
+
 from datetime import timedelta
 
 import pytest
@@ -70,4 +71,3 @@ def test_coupon_hits_per_user_limit():
 
     with pytest.raises(CouponValidationError, match="already used this coupon"):
         PriceCalculator.validate_coupon("ONCEPERUSER", subtotal_paise=1000000, user=user)
-

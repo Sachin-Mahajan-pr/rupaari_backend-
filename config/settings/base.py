@@ -1,6 +1,7 @@
 """Base settings for RUPAARI e-commerce backend.
 Brand: RUPAARI | Tagline: Rediscover Yourself
 """
+
 from datetime import timedelta
 from pathlib import Path
 
@@ -14,7 +15,9 @@ env_file = BASE_DIR / ".env"
 if env_file.exists():
     environ.Env.read_env(env_file)
 
-SECRET_KEY = env("SECRET_KEY", default="django-insecure-rupaari-default-secret-key-development-mode-only")
+SECRET_KEY = env(
+    "SECRET_KEY", default="django-insecure-rupaari-default-secret-key-development-mode-only"
+)
 DEBUG = env.bool("DEBUG", default=False)
 
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1", "web"])
@@ -173,9 +176,7 @@ REST_FRAMEWORK = {
         "apps.accounts.authentication.CookieJWTAuthentication",
         "rest_framework.authentication.SessionAuthentication",
     ),
-    "DEFAULT_PERMISSION_CLASSES": (
-        "rest_framework.permissions.IsAuthenticatedOrReadOnly",
-    ),
+    "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticatedOrReadOnly",),
     "DEFAULT_PAGINATION_CLASS": "apps.core.pagination.StandardPageNumberPagination",
     "PAGE_SIZE": 24,
     "DEFAULT_FILTER_BACKENDS": (
@@ -204,7 +205,9 @@ REST_FRAMEWORK = {
 
 # SimpleJWT Settings
 SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=env.int("JWT_ACCESS_TOKEN_LIFETIME_MINUTES", default=15)),
+    "ACCESS_TOKEN_LIFETIME": timedelta(
+        minutes=env.int("JWT_ACCESS_TOKEN_LIFETIME_MINUTES", default=15)
+    ),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=env.int("JWT_REFRESH_TOKEN_LIFETIME_DAYS", default=7)),
     "ROTATE_REFRESH_TOKENS": True,
     "BLACKLIST_AFTER_ROTATION": True,
@@ -266,7 +269,9 @@ CELERY_RESULT_BACKEND = env("CELERY_RESULT_BACKEND", default="redis://127.0.0.1:
 
 # RUPAARI Business & Integration Settings
 OTP_PEPPER = env("OTP_PEPPER", default="rupaari_default_otp_pepper_salt_string_2026")
-TWO_FACTOR_ENCRYPTION_KEY = env("TWO_FACTOR_ENCRYPTION_KEY", default="01234567890123456789012345678901")
+TWO_FACTOR_ENCRYPTION_KEY = env(
+    "TWO_FACTOR_ENCRYPTION_KEY", default="01234567890123456789012345678901"
+)
 
 # Payments (Razorpay)
 RAZORPAY_KEY_ID = env("RAZORPAY_KEY_ID", default="rzp_test_placeholder_key_id")
@@ -289,7 +294,9 @@ SMS_API_KEY = env("SMS_API_KEY", default="mock_sms_key")
 SMS_SENDER_ID = env("SMS_SENDER_ID", default="RUPAAR")
 
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:3000")
-FRONTEND_REVALIDATE_SECRET = env("FRONTEND_REVALIDATE_SECRET", default="rupaari_revalidate_secret_key")
+FRONTEND_REVALIDATE_SECRET = env(
+    "FRONTEND_REVALIDATE_SECRET", default="rupaari_revalidate_secret_key"
+)
 
 # Admin Theme: Unfold with RUPAARI Colors
 UNFOLD = {
@@ -303,12 +310,12 @@ UNFOLD = {
             "100": "246 238 226",  # Cream #F6EEE2
             "200": "237 218 198",
             "300": "217 184 145",
-            "400": "176 138 78",   # Antique Gold #B08A4E
+            "400": "176 138 78",  # Antique Gold #B08A4E
             "500": "144 32 46",
             "600": "115 24 38",
-            "700": "90 21 32",     # Maroon #5A1520
+            "700": "90 21 32",  # Maroon #5A1520
             "800": "72 17 26",
-            "900": "59 13 20",     # Deep Maroon #3B0D14
+            "900": "59 13 20",  # Deep Maroon #3B0D14
             "950": "36 8 12",
         },
     },
@@ -321,9 +328,21 @@ UNFOLD = {
                 "separator": True,
                 "items": [
                     {"title": "Orders", "icon": "shopping_bag", "link": "/admin/orders/order/"},
-                    {"title": "Payments", "icon": "credit_card", "link": "/admin/payments/payment/"},
-                    {"title": "Shipments", "icon": "local_shipping", "link": "/admin/shipping/shipment/"},
-                    {"title": "Returns & Exchanges", "icon": "keyboard_return", "link": "/admin/returns/returnrequest/"},
+                    {
+                        "title": "Payments",
+                        "icon": "credit_card",
+                        "link": "/admin/payments/payment/",
+                    },
+                    {
+                        "title": "Shipments",
+                        "icon": "local_shipping",
+                        "link": "/admin/shipping/shipment/",
+                    },
+                    {
+                        "title": "Returns & Exchanges",
+                        "icon": "keyboard_return",
+                        "link": "/admin/returns/returnrequest/",
+                    },
                 ],
             },
             {
@@ -331,32 +350,67 @@ UNFOLD = {
                 "separator": True,
                 "items": [
                     {"title": "Products", "icon": "inventory_2", "link": "/admin/catalog/product/"},
-                    {"title": "Collections", "icon": "category", "link": "/admin/catalog/collection/"},
-                    {"title": "Inventory Levels", "icon": "warehouse", "link": "/admin/inventory/inventory/"},
-                    {"title": "Stock Movement Ledger", "icon": "history", "link": "/admin/inventory/stockmovement/"},
+                    {
+                        "title": "Collections",
+                        "icon": "category",
+                        "link": "/admin/catalog/collection/",
+                    },
+                    {
+                        "title": "Inventory Levels",
+                        "icon": "warehouse",
+                        "link": "/admin/inventory/inventory/",
+                    },
+                    {
+                        "title": "Stock Movement Ledger",
+                        "icon": "history",
+                        "link": "/admin/inventory/stockmovement/",
+                    },
                 ],
             },
             {
                 "title": "Pricing & Marketing",
                 "separator": True,
                 "items": [
-                    {"title": "Coupons & Discounts", "icon": "loyalty", "link": "/admin/pricing/coupon/"},
-                    {"title": "Newsletter Subscribers", "icon": "mail", "link": "/admin/notifications/subscriber/"},
-                    {"title": "Customer Reviews", "icon": "rate_review", "link": "/admin/reviews/review/"},
-                    {"title": "Stylist Consultations", "icon": "calendar_month", "link": "/admin/consultations/consultationbooking/"},
+                    {
+                        "title": "Coupons & Discounts",
+                        "icon": "loyalty",
+                        "link": "/admin/pricing/coupon/",
+                    },
+                    {
+                        "title": "Newsletter Subscribers",
+                        "icon": "mail",
+                        "link": "/admin/notifications/subscriber/",
+                    },
+                    {
+                        "title": "Customer Reviews",
+                        "icon": "rate_review",
+                        "link": "/admin/reviews/review/",
+                    },
+                    {
+                        "title": "Stylist Consultations",
+                        "icon": "calendar_month",
+                        "link": "/admin/consultations/consultationbooking/",
+                    },
                 ],
             },
             {
                 "title": "Customers & Settings",
                 "separator": True,
                 "items": [
-                    {"title": "Customer Addresses", "icon": "home", "link": "/admin/customers/address/"},
+                    {
+                        "title": "Customer Addresses",
+                        "icon": "home",
+                        "link": "/admin/customers/address/",
+                    },
                     {"title": "User Accounts", "icon": "people", "link": "/admin/accounts/user/"},
-                    {"title": "Store Settings", "icon": "settings", "link": "/admin/core/sitesettings/"},
+                    {
+                        "title": "Store Settings",
+                        "icon": "settings",
+                        "link": "/admin/core/sitesettings/",
+                    },
                     {"title": "Audit Logs", "icon": "security", "link": "/admin/core/auditlog/"},
                 ],
             },
         ],
     },
 }
-

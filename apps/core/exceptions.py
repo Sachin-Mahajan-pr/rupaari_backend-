@@ -1,4 +1,5 @@
 """Custom exceptions and DRF exception handler for RUPAARI."""
+
 import logging
 from typing import Any, Dict, Optional
 
@@ -12,8 +13,11 @@ logger = logging.getLogger(__name__)
 
 class StockConflictError(APIException):
     """Raised when one-of-one stock or requested quantity is unavailable."""
+
     status_code = status.HTTP_409_CONFLICT
-    default_detail = "The requested saree or variant is no longer available in the desired quantity."
+    default_detail = (
+        "The requested saree or variant is no longer available in the desired quantity."
+    )
     default_code = "stock_conflict"
 
     def __init__(self, detail: Optional[str] = None, data: Optional[Dict[str, Any]] = None):
@@ -23,6 +27,7 @@ class StockConflictError(APIException):
 
 class PriceMismatchError(APIException):
     """Raised when bag item price differs from current catalogue price."""
+
     status_code = status.HTTP_409_CONFLICT
     default_detail = "Catalogue prices have changed. Please review your updated bag."
     default_code = "price_conflict"
@@ -34,6 +39,7 @@ class PriceMismatchError(APIException):
 
 class OrderStateTransitionError(APIException):
     """Raised when an illegal order lifecycle transition is attempted."""
+
     status_code = status.HTTP_400_BAD_REQUEST
     default_detail = "Illegal order state transition requested."
     default_code = "invalid_order_transition"
@@ -41,6 +47,7 @@ class OrderStateTransitionError(APIException):
 
 class CouponValidationError(APIException):
     """Raised when a coupon is expired, limit exceeded, or cart minimum not met."""
+
     status_code = status.HTTP_400_BAD_REQUEST
     default_detail = "Coupon is invalid or cannot be applied."
     default_code = "invalid_coupon"
@@ -91,4 +98,3 @@ def custom_exception_handler(exc: Exception, context: Dict[str, Any]) -> Optiona
         },
         status=status.HTTP_500_INTERNAL_SERVER_ERROR,
     )
-

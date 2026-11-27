@@ -1,4 +1,5 @@
 """Celery tasks for Orders, Reservation Expiry, and Invoices."""
+
 import logging
 from datetime import timedelta
 
@@ -21,7 +22,9 @@ def release_reservation_task(self, order_id: str):
     try:
         order = Order.objects.get(id=order_id)
         if order.status in (OrderStatus.DRAFT, OrderStatus.PENDING_PAYMENT):
-            logger.info("Reservation expired for order %s. Releasing reserved stock.", order.order_no)
+            logger.info(
+                "Reservation expired for order %s. Releasing reserved stock.", order.order_no
+            )
             transition_order_status(
                 order=order,
                 to_status=OrderStatus.EXPIRED,
@@ -61,4 +64,3 @@ def close_orders_after_return_window():
 
     logger.info("Closed %d order(s) past return window.", count)
     return count
-

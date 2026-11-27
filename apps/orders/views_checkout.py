@@ -1,4 +1,5 @@
 """Views for the Checkout Critical Path."""
+
 import datetime
 
 from django.shortcuts import get_object_or_404
@@ -52,18 +53,24 @@ def checkout_start_view(request):
             actor=user,
         )
 
-        return Response({
-            "order_id": str(order.id),
-            "order_no": order.order_no,
-            "status": order.status,
-            "subtotal_paise": order.subtotal,
-            "discount_paise": order.discount,
-            "shipping_fee_paise": order.shipping,
-            "cod_fee_paise": order.cod_fee,
-            "total_paise": order.total,
-            "total_in_rupees": order.total_in_rupees,
-            "reservation_expires_at": (order.created_at + datetime.timedelta(minutes=SiteSettings.get_solo().reservation_minutes)).isoformat(),
-        }, status=status.HTTP_201_CREATED)
+        return Response(
+            {
+                "order_id": str(order.id),
+                "order_no": order.order_no,
+                "status": order.status,
+                "subtotal_paise": order.subtotal,
+                "discount_paise": order.discount,
+                "shipping_fee_paise": order.shipping,
+                "cod_fee_paise": order.cod_fee,
+                "total_paise": order.total,
+                "total_in_rupees": order.total_in_rupees,
+                "reservation_expires_at": (
+                    order.created_at
+                    + datetime.timedelta(minutes=SiteSettings.get_solo().reservation_minutes)
+                ).isoformat(),
+            },
+            status=status.HTTP_201_CREATED,
+        )
 
     return idempotency_handler.handle_idempotent_request(request, _execute)
 
@@ -80,13 +87,21 @@ def checkout_address_view(request):
     # Enforce ownership if order belongs to an authenticated user
     if order.user and (not request.user.is_authenticated or request.user != order.user):
         return Response(
-            {"code": "forbidden", "message": "You do not have permission to modify this order.", "details": None},
+            {
+                "code": "forbidden",
+                "message": "You do not have permission to modify this order.",
+                "details": None,
+            },
             status=status.HTTP_403_FORBIDDEN,
         )
 
     if order.status not in (OrderStatus.DRAFT, OrderStatus.PENDING_PAYMENT):
         return Response(
-            {"code": "order_locked", "message": "Shipping address cannot be modified after checkout confirmation.", "details": None},
+            {
+                "code": "order_locked",
+                "message": "Shipping address cannot be modified after checkout confirmation.",
+                "details": None,
+            },
             status=status.HTTP_400_BAD_REQUEST,
         )
 
@@ -96,13 +111,15 @@ def checkout_address_view(request):
     order.shipping_address = serializer.validated_data
     order.save(update_fields=["shipping_address"])
 
-    return Response({
-        "order_id": str(order.id),
-        "order_no": order.order_no,
-        "total_paise": order.total,
-        "total_in_rupees": order.total_in_rupees,
-        "shipping_address": order.shipping_address,
-    })
+    return Response(
+        {
+            "order_id": str(order.id),
+            "order_no": order.order_no,
+            "total_paise": order.total,
+            "total_in_rupees": order.total_in_rupees,
+            "shipping_address": order.shipping_address,
+        }
+    )
 
 
 @api_view(["POST"])
@@ -117,7 +134,11 @@ def checkout_pay_view(request):
 
     if order.user and (not request.user.is_authenticated or request.user != order.user):
         return Response(
-            {"code": "forbidden", "message": "You do not have permission to pay for this order.", "details": None},
+            {
+                "code": "forbidden",
+                "message": "You do not have permission to pay for this order.",
+                "details": None,
+            },
             status=status.HTTP_403_FORBIDDEN,
         )
 
@@ -143,36 +164,75 @@ def checkout_cod_otp_view(request):
 
     if order.user and (not request.user.is_authenticated or request.user != order.user):
         return Response(
-            {"code": "forbidden", "message": "You do not have permission to confirm COD for this order.", "details": None},
+            {
+                "code": "forbidden",
+                "message": "You do not have permission to confirm COD for this order.",
+                "details": None,
+            },
             status=status.HTTP_403_FORBIDDEN,
         )
 
     if order.status not in (OrderStatus.DRAFT, OrderStatus.PENDING_PAYMENT):
         return Response(
-            {"code": "invalid_state", "message": f"Order cannot be confirmed for COD in '{order.status}' state.", "details": None},
+            {
+                "code": "invalid_state",
+                "message": f"Order cannot be confirmed for COD in '{order.status}' state.",
+                "details": None,
+            },
             status=status.HTTP_400_BAD_REQUEST,
         )
 
     site_settings = SiteSettings.get_settings()
     if not site_settings.cod_enabled:
-        return Response({"code": "cod_disabled", "message": "Cash On Delivery is currently disabled.", "details": None}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            {
+                "code": "cod_disabled",
+                "message": "Cash On Delivery is currently disabled.",
+                "details": None,
+            },
+            status=status.HTTP_400_BAD_REQUEST,
+        )
 
     if order.total > site_settings.cod_max_limit_paise:
-        return Response({"code": "cod_limit_exceeded", "message": f"Cash On Delivery is limited to orders up to ₹{site_settings.cod_max_limit_paise / 100:,.0f}.", "details": None}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            {
+                "code": "cod_limit_exceeded",
+                "message": f"Cash On Delivery is limited to orders up to ₹{site_settings.cod_max_limit_paise / 100:,.0f}.",
+                "details": None,
+            },
+            status=status.HTTP_400_BAD_REQUEST,
+        )
 
     # Verify OTP against Redis cache (sandbox shortcuts strictly limited to dev/test)
     otp = serializer.validated_data["otp"].strip()
-    is_dev_or_test = settings.DEBUG or getattr(settings, "TESTING", False) or "pytest" in sys.modules
+    is_dev_or_test = (
+        settings.DEBUG or getattr(settings, "TESTING", False) or "pytest" in sys.modules
+    )
     if not (is_dev_or_test and otp in ("123456", "999999")):
         from apps.accounts.services import _otp_hash, normalize_phone
+
         raw_phone = order.guest_phone or (order.user.phone if order.user else "")
         try:
             phone = normalize_phone(raw_phone)
         except Exception:
-            return Response({"code": "invalid_phone", "message": "Order phone number is invalid for COD verification.", "details": None}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {
+                    "code": "invalid_phone",
+                    "message": "Order phone number is invalid for COD verification.",
+                    "details": None,
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         record = cache.get(f"otp_code:{phone}")
         if not record or not hmac.compare_digest(_otp_hash(phone, otp), record.get("hash", "")):
-            return Response({"code": "invalid_otp", "message": "Invalid or expired COD verification OTP.", "details": None}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {
+                    "code": "invalid_otp",
+                    "message": "Invalid or expired COD verification OTP.",
+                    "details": None,
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         cache.delete(f"otp_code:{phone}")
 
     # Apply COD handling fee if not already applied
@@ -201,11 +261,13 @@ def checkout_cod_otp_view(request):
         payload={"payment_method": "cod"},
     )
 
-    return Response({
-        "status": "confirmed",
-        "order_no": order.order_no,
-        "payment_status": order.payment_status,
-        "cod_fee_paise": order.cod_fee,
-        "total_paise": order.total,
-    }, status=status.HTTP_200_OK)
-
+    return Response(
+        {
+            "status": "confirmed",
+            "order_no": order.order_no,
+            "payment_status": order.payment_status,
+            "cod_fee_paise": order.cod_fee,
+            "total_paise": order.total,
+        },
+        status=status.HTTP_200_OK,
+    )

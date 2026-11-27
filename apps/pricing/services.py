@@ -1,6 +1,7 @@
 """Centralized Server-Side Pricing Calculator for RUPAARI.
 Implements Non-Negotiable Rule 2 (Paise integers) and Rule 4 (Server-side calculation).
 """
+
 import logging
 from dataclasses import dataclass
 from decimal import Decimal
@@ -84,7 +85,9 @@ class PriceCalculator:
         if user and user.is_authenticated:
             user_uses = CouponRedemption.objects.filter(coupon=coupon, user=user).count()
             if user_uses >= coupon.per_user_limit:
-                raise CouponValidationError("You have already used this coupon the maximum allowed times.")
+                raise CouponValidationError(
+                    "You have already used this coupon the maximum allowed times."
+                )
 
         return coupon
 
@@ -157,7 +160,10 @@ class PriceCalculator:
                 # If invalid during pricing revalidation, discount remains 0
 
         # 4. Shipping fee
-        if free_shipping_via_coupon or subtotal_paise >= site_settings.free_shipping_threshold_paise:
+        if (
+            free_shipping_via_coupon
+            or subtotal_paise >= site_settings.free_shipping_threshold_paise
+        ):
             shipping_fee_paise = 0
         else:
             shipping_fee_paise = site_settings.default_shipping_fee_paise
@@ -166,7 +172,14 @@ class PriceCalculator:
         cod_fee_paise = site_settings.cod_fee_paise if (is_cod and site_settings.cod_enabled) else 0
 
         # 6. Total
-        total_paise = max(0, subtotal_paise - discount_paise + gift_wrap_fee_paise + shipping_fee_paise + cod_fee_paise)
+        total_paise = max(
+            0,
+            subtotal_paise
+            - discount_paise
+            + gift_wrap_fee_paise
+            + shipping_fee_paise
+            + cod_fee_paise,
+        )
 
         # 7. Indian GST Tax Split (CGST + SGST vs IGST)
         dest_state = (shipping_state or "").strip().upper()
@@ -195,4 +208,3 @@ class PriceCalculator:
             total_paise=total_paise,
             coupon_applied=applied_coupon_obj.code if applied_coupon_obj else None,
         )
-

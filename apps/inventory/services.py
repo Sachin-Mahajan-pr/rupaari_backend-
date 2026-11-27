@@ -1,6 +1,7 @@
 """Inventory and Stock Ledger business logic.
 Implements Non-Negotiable Rule 1: High-concurrency one-of-one stock protection.
 """
+
 import logging
 
 from django.db import transaction
@@ -30,7 +31,10 @@ def reserve_stock(*, variant_id: str, qty: int, order, actor=None) -> None:
     if (inv.on_hand - inv.reserved) < qty:
         logger.warning(
             "Stock conflict for variant %s. On hand: %d, Reserved: %d, Requested: %d",
-            variant_id, inv.on_hand, inv.reserved, qty,
+            variant_id,
+            inv.on_hand,
+            inv.reserved,
+            qty,
         )
         raise StockConflictError(
             detail="The requested saree is no longer available in the requested quantity.",
@@ -53,7 +57,9 @@ def reserve_stock(*, variant_id: str, qty: int, order, actor=None) -> None:
 
 
 @transaction.atomic
-def release_reservation(*, variant_id: str, qty: int, order, actor=None, reason: str = "Checkout expired or cancelled") -> None:
+def release_reservation(
+    *, variant_id: str, qty: int, order, actor=None, reason: str = "Checkout expired or cancelled"
+) -> None:
     """Releases reserved stock back into available inventory."""
     if qty <= 0:
         return
@@ -109,7 +115,9 @@ def commit_sale(*, variant_id: str, qty: int, order, actor=None) -> None:
 
 
 @transaction.atomic
-def restock_cancelled_order(*, variant_id: str, qty: int, order, actor=None, note: str = "") -> None:
+def restock_cancelled_order(
+    *, variant_id: str, qty: int, order, actor=None, note: str = ""
+) -> None:
     """Restores on_hand stock when a previously CONFIRMED or PACKED order is cancelled."""
     if qty <= 0:
         return
@@ -124,12 +132,15 @@ def restock_cancelled_order(*, variant_id: str, qty: int, order, actor=None, not
         ref_type="order_cancellation",
         ref_id=str(order.id),
         actor=actor,
-        note=note or f"Restocked after cancellation of order {getattr(order, 'order_no', order.id)}",
+        note=note
+        or f"Restocked after cancellation of order {getattr(order, 'order_no', order.id)}",
     )
 
 
 @transaction.atomic
-def restock_return(*, variant_id: str, qty: int, return_request, actor=None, note: str = "") -> None:
+def restock_return(
+    *, variant_id: str, qty: int, return_request, actor=None, note: str = ""
+) -> None:
     """Restocks inspected, pristine saree returns into warehouse inventory."""
     if qty <= 0:
         return
@@ -158,7 +169,9 @@ def adjust_inventory(*, variant_id: str, new_on_hand: int, reason: str, actor) -
     diff = new_on_hand - inv.on_hand
 
     if new_on_hand < inv.reserved:
-        raise ValueError(f"Cannot set on_hand ({new_on_hand}) below currently reserved ({inv.reserved}).")
+        raise ValueError(
+            f"Cannot set on_hand ({new_on_hand}) below currently reserved ({inv.reserved})."
+        )
 
     inv.on_hand = new_on_hand
     inv.save(update_fields=["on_hand", "updated_at"])
@@ -192,6 +205,4 @@ def mark_as_sold_offline(*, variant_id: str, qty: int, actor, note: str) -> None
         ref_id=str(variant_id),
         actor=actor,
         note=note or "Sold offline in showroom / WhatsApp order",
-
     )
-

@@ -1,4 +1,5 @@
 """Returns, Exchanges, Inspections, and Store Credit business logic."""
+
 import logging
 from datetime import timedelta
 from typing import Any, Dict, List, Optional
@@ -48,18 +49,20 @@ def create_return_request(
     site_settings = SiteSettings.get_settings()
     window_days = site_settings.return_window_days
     delivered_event = (
-        order.events.filter(to_status=OrderStatus.DELIVERED)
-        .order_by("-created_at")
-        .first()
+        order.events.filter(to_status=OrderStatus.DELIVERED).order_by("-created_at").first()
     )
-    delivery_date = delivered_event.created_at if delivered_event else (order.placed_at or order.created_at)
+    delivery_date = (
+        delivered_event.created_at if delivered_event else (order.placed_at or order.created_at)
+    )
     if timezone.now() > (delivery_date + timedelta(days=window_days)):
         raise ValueError(f"The return window of {window_days} days has expired for this order.")
 
     # 3. Item check & made-to-order exclusion
     item = OrderItem.objects.select_related("variant__product").get(id=item_id, order=order)
     if item.variant.product.stock_model == "made_to_order":
-        raise ValueError("Customised and made-to-order items are not eligible for standard returns.")
+        raise ValueError(
+            "Customised and made-to-order items are not eligible for standard returns."
+        )
 
     # 4. If size exchange, check replacement variant
     exchange_var = None
@@ -84,7 +87,11 @@ def create_return_request(
         to_status=OrderStatus.RETURN_REQUESTED,
         actor_type="customer",
         actor=user.phone if user else order.guest_phone,
-        payload={"return_id": str(return_obj.id), "type": return_type, "desired_size": desired_size},
+        payload={
+            "return_id": str(return_obj.id),
+            "type": return_type,
+            "desired_size": desired_size,
+        },
     )
 
     return return_obj
@@ -136,7 +143,8 @@ def inspect_and_restock_return(
     elif result in (InspectionResult.DAMAGED, InspectionResult.ALTERED):
         logger.warning(
             "Return %s failed inspection with result %s. Quarantined without restock.",
-            return_obj.id, result,
+            return_obj.id,
+            result,
         )
 
     return return_obj
@@ -194,4 +202,3 @@ def resolve_return(
         outcome["note"] = "Exchange order linked. Dispatched after price difference settlement."
 
     return outcome
-

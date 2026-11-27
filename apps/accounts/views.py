@@ -1,4 +1,5 @@
 """Views for Accounts and Authentication."""
+
 from django.conf import settings
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
@@ -170,11 +171,17 @@ def token_refresh_view(request):
         access_token = serializer.validated_data["access"]
         new_refresh = serializer.validated_data.get("refresh", refresh_token)
 
-        response = Response({"access": access_token, "refresh": new_refresh}, status=status.HTTP_200_OK)
+        response = Response(
+            {"access": access_token, "refresh": new_refresh}, status=status.HTTP_200_OK
+        )
         return _set_jwt_cookies(response, access_token, new_refresh)
     except Exception as e:
         return Response(
-            {"code": "token_invalid", "message": "Invalid or expired refresh token.", "details": str(e)},
+            {
+                "code": "token_invalid",
+                "message": "Invalid or expired refresh token.",
+                "details": str(e),
+            },
             status=status.HTTP_401_UNAUTHORIZED,
         )
 
@@ -190,14 +197,19 @@ def logout_view(request):
         try:
             token = RefreshToken(refresh_token)
             from apps.accounts.models import UserSession
+
             UserSession.objects.filter(refresh_token_jti=str(token["jti"])).update(is_active=False)
             token.blacklist()
         except Exception:
             pass
 
-    response = Response({"status": "logged_out", "message": "Successfully logged out."}, status=status.HTTP_200_OK)
+    response = Response(
+        {"status": "logged_out", "message": "Successfully logged out."}, status=status.HTTP_200_OK
+    )
     response.delete_cookie(settings.SIMPLE_JWT.get("AUTH_COOKIE", "access_token"), path="/")
-    response.delete_cookie(settings.SIMPLE_JWT.get("AUTH_COOKIE_REFRESH", "refresh_token"), path="/")
+    response.delete_cookie(
+        settings.SIMPLE_JWT.get("AUTH_COOKIE_REFRESH", "refresh_token"), path="/"
+    )
     return response
 
 
@@ -217,6 +229,3 @@ def session_terminate_view(request, session_id):
     if success:
         return Response({"status": "terminated"})
     return Response({"error": "Session not found."}, status=status.HTTP_404_NOT_FOUND)
-
-
-

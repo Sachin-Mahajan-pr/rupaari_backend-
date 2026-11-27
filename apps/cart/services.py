@@ -1,4 +1,5 @@
 """Shopping Bag business logic and real-time catalogue/stock revalidation."""
+
 import logging
 import secrets
 from typing import Any, Dict, Optional
@@ -188,7 +189,9 @@ def revalidate_bag(bag: Bag) -> Dict[str, Any]:
             has_conflicts = True
             old_rs = item.price_snapshot_paise / 100.0
             new_rs = variant.price_paise / 100.0
-            price_warning = f"Price for '{product.title}' updated from ₹{old_rs:,.0f} to ₹{new_rs:,.0f}."
+            price_warning = (
+                f"Price for '{product.title}' updated from ₹{old_rs:,.0f} to ₹{new_rs:,.0f}."
+            )
             warnings.append(price_warning)
             # Update snapshot
             item.price_snapshot_paise = variant.price_paise
@@ -197,32 +200,36 @@ def revalidate_bag(bag: Bag) -> Dict[str, Any]:
         primary_media = product.media.filter(is_primary=True).first() or product.media.first()
         media_url = primary_media.file.url if primary_media and primary_media.file else None
 
-        items_data.append({
-            "id": str(item.id),
-            "variant_id": str(variant.id),
-            "product_title": product.title,
-            "product_slug": product.slug,
-            "sku": variant.sku,
-            "color_name": variant.color_name,
-            "color_hex": variant.color_hex,
-            "qty": item.qty,
-            "price_paise": variant.price_paise,
-            "price_in_rupees": variant.price_in_rupees,
-            "mrp_paise": variant.mrp_paise,
-            "mrp_in_rupees": variant.mrp_in_rupees,
-            "gift_wrap": item.gift_wrap,
-            "gift_message": item.gift_message,
-            "image": media_url,
-            "is_available": is_available,
-            "warning": item_warning,
-        })
+        items_data.append(
+            {
+                "id": str(item.id),
+                "variant_id": str(variant.id),
+                "product_title": product.title,
+                "product_slug": product.slug,
+                "sku": variant.sku,
+                "color_name": variant.color_name,
+                "color_hex": variant.color_hex,
+                "qty": item.qty,
+                "price_paise": variant.price_paise,
+                "price_in_rupees": variant.price_in_rupees,
+                "mrp_paise": variant.mrp_paise,
+                "mrp_in_rupees": variant.mrp_in_rupees,
+                "gift_wrap": item.gift_wrap,
+                "gift_message": item.gift_message,
+                "image": media_url,
+                "is_available": is_available,
+                "warning": item_warning,
+            }
+        )
 
         if is_available:
-            calculator_items.append({
-                "variant": variant,
-                "qty": item.qty,
-                "gift_wrap": item.gift_wrap,
-            })
+            calculator_items.append(
+                {
+                    "variant": variant,
+                    "qty": item.qty,
+                    "gift_wrap": item.gift_wrap,
+                }
+            )
 
     # Recalculate totals via PriceCalculator
     coupon_code = bag.coupon.code if bag.coupon else None
@@ -272,4 +279,3 @@ def merge_guest_bag(user, guest_token: str):
 
     guest_bag.status = BagStatus.MERGED
     guest_bag.save(update_fields=["status"])
-

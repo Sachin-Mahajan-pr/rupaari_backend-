@@ -34,13 +34,17 @@ def test_inventory_services_full():
     user = UserFactory(is_staff=True)
 
     # 1. Adjust inventory
-    inv = adjust_inventory(variant_id=str(variant.id), new_on_hand=15, reason="Audit restock", actor=user)
+    inv = adjust_inventory(
+        variant_id=str(variant.id), new_on_hand=15, reason="Audit restock", actor=user
+    )
     assert inv.on_hand == 15
     assert StockMovement.objects.filter(variant=variant, type=MovementType.ADJUST).exists()
 
     # 2. Adjust inventory below reserved fails
     with pytest.raises(ValueError, match="Cannot set on_hand"):
-        adjust_inventory(variant_id=str(variant.id), new_on_hand=1, reason="Faulty adjustment", actor=user)
+        adjust_inventory(
+            variant_id=str(variant.id), new_on_hand=1, reason="Faulty adjustment", actor=user
+        )
 
     # 3. Adjust inventory without reason fails
     with pytest.raises(ValueError, match="A reason is required"):
@@ -54,7 +58,9 @@ def test_inventory_services_full():
 
     # 5. Mark as sold offline conflict if insufficient available
     with pytest.raises(StockConflictError):
-        mark_as_sold_offline(variant_id=str(variant.id), qty=20, actor=user, note="Over-sell attempt")
+        mark_as_sold_offline(
+            variant_id=str(variant.id), qty=20, actor=user, note="Over-sell attempt"
+        )
 
     # 6. Restock return
     order = OrderFactory(total=2000000)
@@ -108,17 +114,21 @@ def test_payments_services_full():
                     "currency": "INR",
                     "method": "upi",
                 }
-            }
-        }
+            },
+        },
     }
     wh_bytes = json.dumps(payload_paid).encode("utf-8")
-    wh_res = process_razorpay_webhook_payload(payload_bytes=wh_bytes, signature="mock_valid_webhook_signature")
+    wh_res = process_razorpay_webhook_payload(
+        payload_bytes=wh_bytes, signature="mock_valid_webhook_signature"
+    )
     assert wh_res["status"] == "confirmed"
     order.refresh_from_db()
     assert order.status == OrderStatus.CONFIRMED
 
     # 3. Initiate refund
-    refund = initiate_order_refund(order=order, amount=1000000, reason="Customer goodwill partial refund")
+    refund = initiate_order_refund(
+        order=order, amount=1000000, reason="Customer goodwill partial refund"
+    )
     assert refund.status == RefundStatus.PROCESSED
     assert refund.amount == 1000000
 

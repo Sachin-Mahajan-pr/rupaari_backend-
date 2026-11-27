@@ -1,4 +1,5 @@
 """URL patterns for inbound webhooks."""
+
 from django.urls import path
 
 from apps.payments.views import (
@@ -14,4 +15,3 @@ urlpatterns = [
     path("whatsapp", whatsapp_webhook_view, name="webhook-whatsapp"),
     path("cms", cms_webhook_view, name="webhook-cms"),
 ]
-

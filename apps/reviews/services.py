@@ -1,4 +1,5 @@
 """Customer review service ensuring verified purchase rules and feature flag checks."""
+
 from typing import List, Optional
 
 from apps.core.models import FeatureFlag
@@ -23,17 +24,16 @@ def create_verified_review(
         raise ValueError("Rating must be an integer between 1 and 5.")
 
     # Check verified purchase
-    delivered_order = (
-        Order.objects.filter(
-            user=user,
-            status=OrderStatus.DELIVERED,
-            items__variant__product_id=product_id,
-        )
-        .first()
-    )
+    delivered_order = Order.objects.filter(
+        user=user,
+        status=OrderStatus.DELIVERED,
+        items__variant__product_id=product_id,
+    ).first()
 
     if not delivered_order:
-        raise PermissionError("Only verified buyers who have received delivery can review this saree.")
+        raise PermissionError(
+            "Only verified buyers who have received delivery can review this saree."
+        )
 
     review = Review.objects.create(
         product_id=product_id,
@@ -47,4 +47,3 @@ def create_verified_review(
         is_approved=False,  # Needs staff moderation
     )
     return review
-

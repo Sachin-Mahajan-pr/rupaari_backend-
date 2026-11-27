@@ -1,6 +1,7 @@
 """Business logic services for Accounts, OTP, and Authentication.
 All core business logic lives here as plain testable functions (Rule 8).
 """
+
 import hashlib
 import hmac
 import logging
@@ -53,7 +54,9 @@ def request_otp(phone_input: str, client_ip: str) -> Dict[str, Any]:
     # 1. Check if phone is locked out
     lockout_key = f"otp_lockout:{phone}"
     if cache.get(lockout_key):
-        raise Throttled(detail="Too many failed attempts. Account temporarily locked for 30 minutes.")
+        raise Throttled(
+            detail="Too many failed attempts. Account temporarily locked for 30 minutes."
+        )
 
     # 2. Check rate limit per phone (max 3 per 10 minutes)
     phone_rate_key = f"otp_rate_phone:{phone}"
@@ -82,6 +85,7 @@ def request_otp(phone_input: str, client_ip: str) -> Dict[str, Any]:
 
     # 5. Dispatch SMS / WhatsApp Celery task
     from apps.notifications.services import send_otp_notification
+
     send_otp_notification(phone=phone, otp=otp_code)
 
     response_data: Dict[str, Any] = {
@@ -91,7 +95,13 @@ def request_otp(phone_input: str, client_ip: str) -> Dict[str, Any]:
     }
     # In development or testing mode, provide OTP in debug payload for testing convenience
     import sys
-    if settings.DEBUG or getattr(settings, "TESTING", False) or "pytest" in sys.modules or "test" in sys.argv:
+
+    if (
+        settings.DEBUG
+        or getattr(settings, "TESTING", False)
+        or "pytest" in sys.modules
+        or "test" in sys.argv
+    ):
         response_data["debug_otp"] = otp_code
 
     return response_data
@@ -111,11 +121,15 @@ def verify_otp(
     lockout_key = f"otp_lockout:{phone}"
 
     if cache.get(lockout_key):
-        raise Throttled(detail="Account is currently locked out due to multiple failed OTP attempts.")
+        raise Throttled(
+            detail="Account is currently locked out due to multiple failed OTP attempts."
+        )
 
     record = cache.get(otp_storage_key)
     if not record:
-        raise ValidationError({"otp": "OTP has expired or was never requested. Please request a new one."})
+        raise ValidationError(
+            {"otp": "OTP has expired or was never requested. Please request a new one."}
+        )
 
     attempts = record.get("attempts", 0) + 1
     if attempts > MAX_OTP_ATTEMPTS:
@@ -213,7 +227,9 @@ def authenticate_google(
     email = None
     name = ""
 
-    is_dev_or_test = settings.DEBUG or getattr(settings, "TESTING", False) or "pytest" in sys.modules
+    is_dev_or_test = (
+        settings.DEBUG or getattr(settings, "TESTING", False) or "pytest" in sys.modules
+    )
     if is_dev_or_test and id_token.startswith("mock_google_"):
         google_id = id_token
         email = f"{id_token}@example.com"
@@ -221,11 +237,16 @@ def authenticate_google(
     else:
         try:
             import httpx
-            resp = httpx.get(f"https://oauth2.googleapis.com/tokeninfo?id_token={id_token}", timeout=5.0)
+
+            resp = httpx.get(
+                f"https://oauth2.googleapis.com/tokeninfo?id_token={id_token}", timeout=5.0
+            )
             if resp.status_code == 200:
                 data = resp.json()
                 expected_aud = getattr(settings, "GOOGLE_OAUTH_CLIENT_ID", "")
-                if expected_aud and not expected_aud.startswith("google-oauth-client-id-placeholder"):
+                if expected_aud and not expected_aud.startswith(
+                    "google-oauth-client-id-placeholder"
+                ):
                     if data.get("aud") != expected_aud:
                         raise AuthenticationFailed("Google ID token audience mismatch.")
                 if str(data.get("email_verified", "true")).lower() != "true":
@@ -282,6 +303,7 @@ def merge_guest_to_account(user: User, guest_token: Optional[str] = None):
     # 1. Link guest orders
     try:
         from apps.orders.models import Order
+
         Order.objects.filter(user__isnull=True, guest_phone=user.phone).update(user=user)
         if user.email:
             Order.objects.filter(user__isnull=True, guest_email=user.email).update(user=user)
@@ -292,6 +314,7 @@ def merge_guest_to_account(user: User, guest_token: Optional[str] = None):
     if guest_token:
         try:
             from apps.cart.services import merge_guest_bag
+
             merge_guest_bag(user=user, guest_token=guest_token)
         except Exception as e:
             logger.warning("Error merging guest bag for user %s: %s", user.id, e)
@@ -314,6 +337,7 @@ def terminate_user_session(user: User, session_id: str) -> bool:
                 BlacklistedToken,
                 OutstandingToken,
             )
+
             token = OutstandingToken.objects.filter(jti=session.refresh_token_jti).first()
             if token:
                 BlacklistedToken.objects.get_or_create(token=token)

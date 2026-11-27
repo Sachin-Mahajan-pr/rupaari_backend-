@@ -1,4 +1,5 @@
 """Unit tests for Server-Side PriceCalculator."""
+
 from datetime import timedelta
 
 import pytest
@@ -71,4 +72,3 @@ def test_price_calculator_with_capped_percent_coupon():
     # 10% of 40,000 is 4,000, but cap is 2,000
     assert breakdown.discount_paise == 200000
     assert breakdown.total_paise == 3800000
-

@@ -2,6 +2,7 @@
 Admin changes the price after the bag was created.
 Revalidated on bag read & checkout start returning conflict.
 """
+
 import pytest
 
 from apps.cart.models import Bag, BagItem
@@ -29,7 +30,9 @@ def test_admin_changes_price_after_bag_creation():
     # 3. Customer views bag -> revalidation detects price mismatch
     reval = revalidate_bag(bag)
     assert reval["has_conflicts"] is True
-    assert any("Price for" in w and "updated from ₹35,000 to ₹38,000" in w for w in reval["warnings"])
+    assert any(
+        "Price for" in w and "updated from ₹35,000 to ₹38,000" in w for w in reval["warnings"]
+    )
     assert reval["pricing"]["subtotal_paise"] == 3800000
 
     # 4. If bag was conflicting, start_checkout raises StockConflictError (409)
@@ -40,6 +43,10 @@ def test_admin_changes_price_after_bag_creation():
     with pytest.raises(StockConflictError):
         start_checkout(
             bag=bag2,
-            shipping_address={"name": "Test", "phone": "+919876543210", "city": "Chennai", "pincode": "600001"},
+            shipping_address={
+                "name": "Test",
+                "phone": "+919876543210",
+                "city": "Chennai",
+                "pincode": "600001",
+            },
         )
-

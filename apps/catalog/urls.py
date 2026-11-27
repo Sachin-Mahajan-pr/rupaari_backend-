@@ -1,4 +1,5 @@
 """URL patterns for products, collections, and facets."""
+
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
@@ -12,4 +13,3 @@ urlpatterns = [
     path("facets", facets_view, name="catalog-facets"),
     path("", include(router.urls)),
 ]
-

@@ -1,4 +1,5 @@
 """Celery configuration for RUPAARI."""
+
 import os
 
 from celery import Celery
@@ -58,4 +59,3 @@ app.conf.beat_schedule = {
         "schedule": crontab(day_of_month=1, hour=6, minute=0),
     },
 }
-

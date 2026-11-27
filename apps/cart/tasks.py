@@ -1,4 +1,5 @@
 """Celery tasks for bag lifecycle and cleanup."""
+
 import logging
 from datetime import timedelta
 
@@ -19,4 +20,3 @@ def expire_old_bags_and_otps():
     )
     logger.info("Marked %d stale bags as abandoned.", count)
     return count
-
