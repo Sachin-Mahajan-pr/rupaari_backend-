@@ -1,0 +1,1968 @@
+openapi: 3.0.3
+info:
+  title: RUPAARI API
+  version: 1.0.0
+  description: |-
+    Production REST API for RUPAARI — South Indian Silk Sarees (Rediscover Yourself).
+    Authentic Kanjivaram, Mysore, Pochampally, Gadwal, Kasavu & Uppada Handloom Sarees.
+  contact:
+    name: RUPAARI Technical Team
+    email: tech@rupaari.com
+paths:
+  /api/v1/admin/dashboard:
+    get:
+      operationId: admin_dashboard_retrieve
+      description: GET /api/v1/admin/dashboard
+      tags:
+      - admin
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/admin/media/signed-upload:
+    post:
+      operationId: admin_media_signed_upload_create
+      description: |-
+        POST /api/v1/admin/media/signed-upload
+        Returns signed S3 upload parameters or local upload URL.
+      tags:
+      - admin
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/admin/shipments/bulk:
+    post:
+      operationId: admin_shipments_bulk_create
+      description: |-
+        POST /api/v1/admin/shipments/bulk
+        Generates AWBs and shipping labels for all orders currently in PACKED state.
+      tags:
+      - admin
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/google:
+    post:
+      operationId: auth_google_create
+      description: POST /api/v1/auth/google
+      tags:
+      - auth
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/login:
+    post:
+      operationId: auth_login_create
+      description: POST /api/v1/auth/login
+      tags:
+      - auth
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/logout:
+    post:
+      operationId: auth_logout_create
+      description: POST /api/v1/auth/logout
+      tags:
+      - auth
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/otp/request:
+    post:
+      operationId: auth_otp_request_create
+      description: POST /api/v1/auth/otp/request
+      tags:
+      - auth
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/otp/verify:
+    post:
+      operationId: auth_otp_verify_create
+      description: POST /api/v1/auth/otp/verify
+      tags:
+      - auth
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/sessions:
+    get:
+      operationId: auth_sessions_retrieve
+      description: GET /api/v1/auth/sessions
+      tags:
+      - auth
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/sessions/{session_id}/terminate:
+    post:
+      operationId: auth_sessions_terminate_create
+      description: POST /api/v1/auth/sessions/{session_id}/terminate
+      parameters:
+      - in: path
+        name: session_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - auth
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/token/refresh:
+    post:
+      operationId: auth_token_refresh_create
+      description: POST /api/v1/auth/token/refresh
+      tags:
+      - auth
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/bag/:
+    get:
+      operationId: bag_retrieve
+      description: |-
+        GET /api/v1/bag
+        Revalidates stock, price and live status on every read.
+      tags:
+      - bag
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/bag/coupon:
+    post:
+      operationId: bag_coupon_create
+      description: POST /api/v1/bag/coupon and DELETE /api/v1/bag/coupon
+      tags:
+      - bag
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+    delete:
+      operationId: bag_coupon_destroy
+      description: POST /api/v1/bag/coupon and DELETE /api/v1/bag/coupon
+      tags:
+      - bag
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v1/bag/items:
+    post:
+      operationId: bag_items_create
+      description: POST /api/v1/bag/items
+      tags:
+      - bag
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/bag/items/{item_id}:
+    patch:
+      operationId: bag_items_partial_update
+      description: PATCH /api/v1/bag/items/{id} and DELETE /api/v1/bag/items/{id}
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - bag
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+    delete:
+      operationId: bag_items_destroy
+      description: PATCH /api/v1/bag/items/{id} and DELETE /api/v1/bag/items/{id}
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - bag
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v1/bag/merge:
+    post:
+      operationId: bag_merge_create
+      description: |-
+        POST /api/v1/bag/merge
+        Merges guest bag into customer bag upon login.
+      tags:
+      - bag
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/checkout/address:
+    post:
+      operationId: checkout_address_create
+      description: |-
+        POST /api/v1/checkout/address
+        Checkout Step 3: Returns calculated total including tax and shipping before payment.
+      tags:
+      - checkout
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/checkout/cod/otp:
+    post:
+      operationId: checkout_cod_otp_create
+      description: |-
+        POST /api/v1/checkout/cod/otp
+        Verifies phone OTP for COD and confirms order with payment_status=COD_PENDING.
+      tags:
+      - checkout
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/checkout/pay:
+    post:
+      operationId: checkout_pay_create
+      description: |-
+        POST /api/v1/checkout/pay
+        Checkout Step 4: Creates Razorpay order and sets status to Pending Payment.
+      tags:
+      - checkout
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/checkout/start:
+    post:
+      operationId: checkout_start_create
+      description: |-
+        POST /api/v1/checkout/start
+        Checkout Critical Path Step 2: Atomic inventory reservation & Draft order creation.
+        Requires Idempotency-Key header.
+      tags:
+      - checkout
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/collections:
+    get:
+      operationId: collections_list
+      description: Storefront collections list and detail.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - collections
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCollectionList'
+          description: ''
+  /api/v1/collections/{slug}:
+    get:
+      operationId: collections_retrieve
+      description: Storefront collections list and detail.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - collections
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Collection'
+          description: ''
+  /api/v1/consultations:
+    post:
+      operationId: consultations_create
+      description: POST /api/v1/consultations
+      tags:
+      - consultations
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/contact:
+    post:
+      operationId: contact_create
+      description: POST /api/v1/contact
+      tags:
+      - contact
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/content/home:
+    get:
+      operationId: content_home_retrieve
+      description: GET /api/v1/content/home
+      tags:
+      - content
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/content/journal:
+    get:
+      operationId: content_journal_retrieve
+      description: GET /api/v1/content/journal
+      tags:
+      - content
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/content/journal/{slug}:
+    get:
+      operationId: content_journal_retrieve_2
+      description: GET /api/v1/content/journal/{slug}
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - content
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/content/pages/{slug}:
+    get:
+      operationId: content_pages_retrieve
+      description: GET /api/v1/content/pages/{slug}
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - content
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/delivery/check:
+    get:
+      operationId: delivery_check_retrieve
+      description: GET /api/v1/delivery/check?pincode=&product=
+      tags:
+      - delivery
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/facets:
+    get:
+      operationId: facets_retrieve
+      description: |-
+        GET /api/v1/facets
+        Returns available filter dimensions and counts for storefront navigation.
+      tags:
+      - facets
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/me/:
+    get:
+      operationId: me_retrieve
+      description: GET /api/v1/me and PATCH /api/v1/me
+      tags:
+      - me
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+    patch:
+      operationId: me_partial_update
+      description: GET /api/v1/me and PATCH /api/v1/me
+      tags:
+      - me
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/me/addresses:
+    get:
+      operationId: me_addresses_list
+      description: CRUD viewset for customer addresses with owner-level isolation.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - me
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAddressList'
+          description: ''
+    post:
+      operationId: me_addresses_create
+      description: CRUD viewset for customer addresses with owner-level isolation.
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AddressRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AddressRequest'
+        required: true
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+  /api/v1/me/addresses/{id}:
+    get:
+      operationId: me_addresses_retrieve
+      description: CRUD viewset for customer addresses with owner-level isolation.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - me
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+    put:
+      operationId: me_addresses_update
+      description: CRUD viewset for customer addresses with owner-level isolation.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AddressRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AddressRequest'
+        required: true
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+    patch:
+      operationId: me_addresses_partial_update
+      description: CRUD viewset for customer addresses with owner-level isolation.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAddressRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAddressRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAddressRequest'
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+    delete:
+      operationId: me_addresses_destroy
+      description: CRUD viewset for customer addresses with owner-level isolation.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - me
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/me/data-export:
+    get:
+      operationId: me_data_export_retrieve
+      description: GET /api/v1/me/data-export (DPDP Act Compliance)
+      tags:
+      - me
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/me/delete-request:
+    post:
+      operationId: me_delete_request_create
+      description: POST /api/v1/me/delete-request (DPDP Act Right to Erasure)
+      tags:
+      - me
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/me/wishlist:
+    get:
+      operationId: me_wishlist_retrieve
+      description: GET /api/v1/me/wishlist (list) and POST /api/v1/me/wishlist (add)
+      tags:
+      - me
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: me_wishlist_create
+      description: GET /api/v1/me/wishlist (list) and POST /api/v1/me/wishlist (add)
+      tags:
+      - me
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/me/wishlist/{product_id}:
+    delete:
+      operationId: me_wishlist_destroy
+      description: DELETE /api/v1/me/wishlist/{product_id}
+      parameters:
+      - in: path
+        name: product_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - me
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/newsletter:
+    post:
+      operationId: newsletter_create
+      description: POST /api/v1/newsletter
+      tags:
+      - newsletter
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/orders/:
+    get:
+      operationId: orders_retrieve
+      description: |-
+        GET /api/v1/orders
+        Lists authenticated customer orders with prefetching.
+      tags:
+      - orders
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/orders/{order_id}:
+    get:
+      operationId: orders_retrieve_2
+      description: |-
+        GET /api/v1/orders/{id}
+        Retrieves order detail with full timeline and item snapshots (IsOwner protected).
+      parameters:
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - orders
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/orders/{order_id}/cancel:
+    post:
+      operationId: orders_cancel_create
+      description: |-
+        POST /api/v1/orders/{id}/cancel
+        Allows customer cancellation prior to packing.
+      parameters:
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - orders
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/orders/{order_id}/invoice:
+    get:
+      operationId: orders_invoice_retrieve
+      description: |-
+        GET /api/v1/orders/{id}/invoice
+        Downloads GST tax invoice PDF.
+      parameters:
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - orders
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/orders/{order_id}/returns:
+    post:
+      operationId: orders_returns_create
+      description: POST /api/v1/orders/{id}/returns
+      parameters:
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - orders
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/orders/track:
+    get:
+      operationId: orders_track_retrieve
+      description: |-
+        GET /api/v1/orders/track?order_no=&phone_or_email=
+        Allows guest tracking without password login.
+      tags:
+      - orders
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/payments/verify:
+    post:
+      operationId: payments_verify_create
+      description: |-
+        POST /api/v1/payments/verify
+        Confirms payment via verified gateway signature.
+        Requires Idempotency-Key header.
+      tags:
+      - payments
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/products:
+    get:
+      operationId: products_list
+      description: Storefront product catalogue with caching, filtering, search, and
+        ordering.
+      parameters:
+      - in: query
+        name: collection
+        schema:
+          type: string
+      - in: query
+        name: color
+        schema:
+          type: string
+      - in: query
+        name: in_stock
+        schema:
+          type: boolean
+      - in: query
+        name: max_price
+        schema:
+          type: number
+      - in: query
+        name: min_price
+        schema:
+          type: number
+      - in: query
+        name: occasion
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: region
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: weave
+        schema:
+          type: string
+      - in: query
+        name: zari
+        schema:
+          type: string
+          enum:
+          - imitation
+          - real
+          - tested
+        description: |-
+          * `real` - Pure / Real Zari (Silver & Gold wire)
+          * `tested` - Tested Zari (Copper electroplated)
+          * `imitation` - Imitation / Metallic Zari
+      tags:
+      - products
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProductListList'
+          description: ''
+  /api/v1/products/{slug}:
+    get:
+      operationId: products_retrieve
+      description: Storefront product catalogue with caching, filtering, search, and
+        ordering.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - products
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDetail'
+          description: ''
+  /api/v1/returns/{return_id}:
+    get:
+      operationId: returns_retrieve
+      description: GET /api/v1/returns/{id}
+      parameters:
+      - in: path
+        name: return_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - returns
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/returns/{return_id}/photos:
+    post:
+      operationId: returns_photos_create
+      description: POST /api/v1/returns/{id}/photos
+      parameters:
+      - in: path
+        name: return_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - returns
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/search/:
+    get:
+      operationId: search_retrieve
+      description: |-
+        GET /api/v1/search?q=
+        Returns matched products with saree synonym expansion and query analytics.
+      tags:
+      - search
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/search/suggest:
+    get:
+      operationId: search_suggest_retrieve
+      description: |-
+        GET /api/v1/search/suggest?q=
+        Returns fast auto-complete suggestions.
+      tags:
+      - search
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/search/suggest/:
+    get:
+      operationId: search_suggest_retrieve_2
+      description: |-
+        GET /api/v1/search/suggest?q=
+        Returns fast auto-complete suggestions.
+      tags:
+      - search
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/webhooks/cms:
+    post:
+      operationId: webhooks_cms_create
+      description: POST /api/v1/webhooks/cms
+      tags:
+      - webhooks
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/webhooks/razorpay:
+    post:
+      operationId: webhooks_razorpay_create
+      description: |-
+        POST /api/v1/webhooks/razorpay
+        Validates X-Razorpay-Signature header and processes payment events asynchronously or immediately.
+      tags:
+      - webhooks
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/webhooks/shipping:
+    post:
+      operationId: webhooks_shipping_create
+      description: POST /api/v1/webhooks/shipping
+      tags:
+      - webhooks
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/webhooks/whatsapp:
+    post:
+      operationId: webhooks_whatsapp_create
+      description: POST /api/v1/webhooks/whatsapp
+      tags:
+      - webhooks
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /cms/api/main/documents/:
+    get:
+      operationId: cms_api_main_documents_retrieve
+      tags:
+      - cms
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /cms/api/main/documents/{id}/:
+    get:
+      operationId: cms_api_main_documents_retrieve_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - cms
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /cms/api/main/documents/find/:
+    get:
+      operationId: cms_api_main_documents_find_retrieve
+      tags:
+      - cms
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /cms/api/main/images/:
+    get:
+      operationId: cms_api_main_images_retrieve
+      tags:
+      - cms
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /cms/api/main/images/{id}/:
+    get:
+      operationId: cms_api_main_images_retrieve_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - cms
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /cms/api/main/images/find/:
+    get:
+      operationId: cms_api_main_images_find_retrieve
+      tags:
+      - cms
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /cms/api/main/pages/:
+    get:
+      operationId: cms_api_main_pages_retrieve
+      tags:
+      - cms
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /cms/api/main/pages/{id}/:
+    get:
+      operationId: cms_api_main_pages_retrieve_2
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - cms
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /cms/api/main/pages/{id}/action/{action_name}/:
+    post:
+      operationId: cms_api_main_pages_action_create
+      parameters:
+      - in: path
+        name: action_name
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - cms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /cms/api/main/pages/find/:
+    get:
+      operationId: cms_api_main_pages_find_retrieve
+      tags:
+      - cms
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /health:
+    get:
+      operationId: health_retrieve
+      description: Health check endpoint evaluating DB, Redis cache, and Celery broker.
+      tags:
+      - health
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /health/:
+    get:
+      operationId: health_retrieve_2
+      description: Health check endpoint evaluating DB, Redis cache, and Celery broker.
+      tags:
+      - health
+      security:
+      - rupaariCookieAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+components:
+  schemas:
+    Address:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 255
+        phone:
+          type: string
+          maxLength: 20
+        line1:
+          type: string
+          maxLength: 255
+        line2:
+          type: string
+          maxLength: 255
+        landmark:
+          type: string
+          maxLength: 255
+        city:
+          type: string
+          maxLength: 100
+        state:
+          type: string
+          maxLength: 100
+        pincode:
+          type: string
+          maxLength: 10
+        country:
+          type: string
+          maxLength: 64
+        is_default:
+          type: boolean
+        type:
+          $ref: '#/components/schemas/AddressTypeEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - city
+      - created_at
+      - id
+      - line1
+      - name
+      - phone
+      - pincode
+      - state
+    AddressRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 20
+        line1:
+          type: string
+          minLength: 1
+          maxLength: 255
+        line2:
+          type: string
+          maxLength: 255
+        landmark:
+          type: string
+          maxLength: 255
+        city:
+          type: string
+          minLength: 1
+          maxLength: 100
+        state:
+          type: string
+          minLength: 1
+          maxLength: 100
+        pincode:
+          type: string
+          minLength: 1
+          maxLength: 10
+        country:
+          type: string
+          minLength: 1
+          maxLength: 64
+        is_default:
+          type: boolean
+        type:
+          $ref: '#/components/schemas/AddressTypeEnum'
+      required:
+      - city
+      - line1
+      - name
+      - phone
+      - pincode
+      - state
+    AddressTypeEnum:
+      enum:
+      - home
+      - work
+      - other
+      type: string
+      description: |-
+        * `home` - Home
+        * `work` - Work
+        * `other` - Other
+    Collection:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 120
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          maxLength: 255
+        story:
+          type: string
+          description: Editorial narrative describing the weave heritage
+        hero_media:
+          type: string
+          format: uri
+          nullable: true
+        sort_order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        product_count:
+          type: integer
+          readOnly: true
+        seo_title:
+          type: string
+          maxLength: 255
+        seo_description:
+          type: string
+      required:
+      - id
+      - product_count
+      - slug
+      - title
+    Media:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        file:
+          type: string
+          format: uri
+          nullable: true
+        type:
+          $ref: '#/components/schemas/MediaTypeEnum'
+        alt_text:
+          type: string
+          description: Accessibility & SEO alt text describing the saree detail
+          maxLength: 255
+        sort_order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        is_primary:
+          type: boolean
+      required:
+      - alt_text
+      - id
+    MediaTypeEnum:
+      enum:
+      - image
+      - video
+      type: string
+      description: |-
+        * `image` - Image
+        * `video` - Video
+    PaginatedAddressList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Address'
+    PaginatedCollectionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Collection'
+    PaginatedProductListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductList'
+    PatchedAddressRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 20
+        line1:
+          type: string
+          minLength: 1
+          maxLength: 255
+        line2:
+          type: string
+          maxLength: 255
+        landmark:
+          type: string
+          maxLength: 255
+        city:
+          type: string
+          minLength: 1
+          maxLength: 100
+        state:
+          type: string
+          minLength: 1
+          maxLength: 100
+        pincode:
+          type: string
+          minLength: 1
+          maxLength: 10
+        country:
+          type: string
+          minLength: 1
+          maxLength: 64
+        is_default:
+          type: boolean
+        type:
+          $ref: '#/components/schemas/AddressTypeEnum'
+    ProductDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 255
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          maxLength: 255
+        short_line:
+          type: string
+          description: One poetic sentence capturing the essence
+          maxLength: 255
+        description:
+          type: string
+        story:
+          type: string
+          description: Artisan story, loom history, and motif meanings
+        fabric:
+          type: string
+          maxLength: 100
+        weave:
+          type: string
+          description: e.g. Kanjivaram Korvai, Mysore Crepe, Pochampally Ikat
+          maxLength: 100
+        region:
+          type: string
+          description: e.g. Kanchipuram, Mysore, Pochampally, Gadwal, Kerala
+          maxLength: 100
+        zari_type:
+          $ref: '#/components/schemas/ZariTypeEnum'
+        border:
+          type: string
+          description: e.g. Temple border, contrast korvai border
+          maxLength: 255
+        pallu:
+          type: string
+          description: e.g. Heavy zari pallu with floral jaal
+          maxLength: 255
+        motifs:
+          type: string
+          description: e.g. Mayil (Peacock), Rudraksham, Chakram, Yali
+          maxLength: 255
+        occasions:
+          description: 'List of occasions: wedding, bridal, festive, puja, gifting'
+        primary_color:
+          type: string
+          maxLength: 64
+        secondary_color:
+          type: string
+          maxLength: 64
+        weight_g:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Weight in grams, e.g. 750
+        length_m:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+          description: Saree length in meters
+        width_m:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+          description: Saree width in meters
+        blouse_included:
+          type: boolean
+        blouse_length_m:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+          description: Blouse piece length in meters
+        care:
+          type: string
+        silk_mark:
+          type: boolean
+          description: Silk Mark certified pure natural silk
+        handloom_mark:
+          type: boolean
+          description: Handloom Mark certified authentic handwoven craft
+        gi_tag:
+          type: boolean
+          description: Geographical Indication (GI) certified cluster
+        weaver_cluster:
+          type: string
+          description: e.g. Pillaiyarpalayam Weaver Cooperative, Kanchipuram
+          maxLength: 255
+        loom_number:
+          type: string
+          description: Individual master loom or weaver batch ID
+          maxLength: 64
+        authenticity_certificate:
+          type: boolean
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        stock_model:
+          $ref: '#/components/schemas/StockModelEnum'
+        lead_time_days:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Lead time in days for made-to-order sarees
+        seo_title:
+          type: string
+          maxLength: 255
+        seo_description:
+          type: string
+        seo_keywords:
+          type: string
+          maxLength: 255
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/Media'
+          readOnly: true
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/Variant'
+          readOnly: true
+        collections:
+          type: array
+          items:
+            $ref: '#/components/schemas/Collection'
+          readOnly: true
+        is_in_stock:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - collections
+      - created_at
+      - description
+      - id
+      - is_in_stock
+      - media
+      - primary_color
+      - region
+      - short_line
+      - slug
+      - story
+      - title
+      - variants
+      - weave
+      - weight_g
+    ProductList:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 255
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          maxLength: 255
+        short_line:
+          type: string
+          description: One poetic sentence capturing the essence
+          maxLength: 255
+        weave:
+          type: string
+          description: e.g. Kanjivaram Korvai, Mysore Crepe, Pochampally Ikat
+          maxLength: 100
+        region:
+          type: string
+          description: e.g. Kanchipuram, Mysore, Pochampally, Gadwal, Kerala
+          maxLength: 100
+        primary_color:
+          type: string
+          maxLength: 64
+        secondary_color:
+          type: string
+          maxLength: 64
+        zari_type:
+          $ref: '#/components/schemas/ZariTypeEnum'
+        weight_g:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Weight in grams, e.g. 750
+        silk_mark:
+          type: boolean
+          description: Silk Mark certified pure natural silk
+        handloom_mark:
+          type: boolean
+          description: Handloom Mark certified authentic handwoven craft
+        gi_tag:
+          type: boolean
+          description: Geographical Indication (GI) certified cluster
+        stock_model:
+          $ref: '#/components/schemas/StockModelEnum'
+        is_in_stock:
+          type: boolean
+          readOnly: true
+        is_one_of_one:
+          type: boolean
+          readOnly: true
+        primary_image:
+          type: string
+          readOnly: true
+        min_price_paise:
+          type: integer
+          readOnly: true
+        min_mrp_paise:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - is_in_stock
+      - is_one_of_one
+      - min_mrp_paise
+      - min_price_paise
+      - primary_color
+      - primary_image
+      - region
+      - short_line
+      - slug
+      - title
+      - weave
+      - weight_g
+    StatusEnum:
+      enum:
+      - draft
+      - live
+      - archived
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `live` - Live on Storefront
+        * `archived` - Archived
+    StockModelEnum:
+      enum:
+      - one_of_one
+      - multi
+      - made_to_order
+      type: string
+      description: |-
+        * `one_of_one` - One-of-One Heritage Piece
+        * `multi` - Ready Stock Multiple
+        * `made_to_order` - Made to Order (3-6 Weeks)
+    Variant:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        sku:
+          type: string
+          maxLength: 64
+        color_name:
+          type: string
+          maxLength: 64
+        color_hex:
+          type: string
+          maxLength: 7
+        mrp_paise:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Maximum Retail Price in paise
+        price_paise:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Discounted/Selling price in paise
+        mrp_in_rupees:
+          type: number
+          format: double
+          readOnly: true
+        price_in_rupees:
+          type: number
+          format: double
+          readOnly: true
+        gst_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+          description: GST percentage rate, e.g. 5.00 or 12.00
+        hsn_code:
+          type: string
+          description: HSN code for woven silk sarees
+          maxLength: 32
+        barcode:
+          type: string
+          maxLength: 64
+        in_stock:
+          type: boolean
+          readOnly: true
+        available_qty:
+          type: integer
+          readOnly: true
+      required:
+      - available_qty
+      - color_name
+      - id
+      - in_stock
+      - mrp_in_rupees
+      - mrp_paise
+      - price_in_rupees
+      - price_paise
+      - sku
+    ZariTypeEnum:
+      enum:
+      - real
+      - tested
+      - imitation
+      type: string
+      description: |-
+        * `real` - Pure / Real Zari (Silver & Gold wire)
+        * `tested` - Tested Zari (Copper electroplated)
+        * `imitation` - Imitation / Metallic Zari
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    rupaariCookieAuth:
+      type: apiKey
+      in: cookie
+      name: access_token

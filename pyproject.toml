@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools>=65.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rupaari-backend"
+version = "1.0.0"
+description = "RUPAARI - South Indian Silk Sarees E-Commerce Backend (Rediscover Yourself)"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+    { name = "RUPAARI Engineering", email = "tech@rupaari.com" }
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+exclude = [
+    "**/migrations/*",
+    ".venv",
+    "build",
+    "dist"
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["B008", "E501"]
+
+[tool.black]
+line-length = 100
+target-version = ['py311']
+exclude = '''
+/(
+    \.git
+  | \.venv
+  | migrations
+)/
+'''
+
+[tool.mypy]
+python_version = "3.11"
+check_untyped_defs = true
+ignore_missing_imports = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unused_configs = true
+exclude = [
+    "migrations",
+    ".venv"
+]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "-ra -q --ds=config.settings.dev --reuse-db"
+python_files = ["tests.py", "test_*.py", "*_tests.py"]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["apps"]
+omit = [
+    "*/migrations/*",
+    "*/tests/*",
+    "*/admin.py"
+]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 80
+
