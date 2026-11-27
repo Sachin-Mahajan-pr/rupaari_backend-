@@ -3,6 +3,7 @@ Admin changes the price after the bag was created.
 Revalidated on bag read & checkout start returning conflict.
 """
 import pytest
+
 from apps.cart.models import Bag, BagItem
 from apps.cart.services import add_item_to_bag, revalidate_bag
 from apps.core.exceptions import StockConflictError

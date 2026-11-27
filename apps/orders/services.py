@@ -2,17 +2,22 @@
 Implements Non-Negotiable Rule 1, 4, 7, 8, and the exact Checkout Critical Path.
 """
 import logging
-from datetime import timedelta
 from typing import Any, Dict, List, Optional
-from django.conf import settings
+
 from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
-from apps.cart.models import Bag, BagItem, BagStatus
+
+from apps.cart.models import Bag, BagStatus
 from apps.cart.services import revalidate_bag
-from apps.core.exceptions import OrderStateTransitionError, PriceMismatchError, StockConflictError
+from apps.core.exceptions import OrderStateTransitionError, StockConflictError
 from apps.core.models import SiteSettings
-from apps.inventory.services import commit_sale, release_reservation, reserve_stock, restock_cancelled_order
+from apps.inventory.services import (
+    commit_sale,
+    release_reservation,
+    reserve_stock,
+    restock_cancelled_order,
+)
 from apps.orders.models import (
     FulfilmentStatus,
     Invoice,
@@ -209,7 +214,7 @@ def transition_order_status(
     payload: Optional[Dict[str, Any]] = None,
 ) -> Order:
     """Enforces the strict order state machine.
-    
+
     Any illegal transition raises OrderStateTransitionError.
     Writes OrderEvent, executes stock mutations, and triggers notifications.
     """
@@ -390,7 +395,7 @@ def create_manual_admin_order(
     notes: str = "",
 ) -> Order:
     """Creates a manual order from staff/admin (e.g. for VIP WhatsApp boutique sales).
-    
+
     Validates stock, calculates pricing, commits inventory, sets status to Confirmed,
     and logs the initiating staff actor.
     """

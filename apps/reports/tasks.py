@@ -1,7 +1,9 @@
 """Celery scheduled tasks for executive sales reports and GST summaries."""
 import logging
+
 from celery import shared_task
 from django.utils import timezone
+
 from apps.reports.services import generate_gst_monthly_summary, get_dashboard_summary
 
 logger = logging.getLogger(__name__)

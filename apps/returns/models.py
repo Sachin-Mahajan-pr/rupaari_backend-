@@ -1,7 +1,7 @@
 """Returns, Exchanges, Inspections, and Store Credit models for RUPAARI."""
 from django.conf import settings
 from django.db import models
-from django.utils import timezone
+
 from apps.core.models import BaseModel
 
 
@@ -45,10 +45,10 @@ class ReturnRequest(BaseModel):
     notes = models.TextField(blank=True)
     photos = models.JSONField(default=list, help_text="List of uploaded photos / unboxing video links")
     status = models.CharField(max_length=32, choices=ReturnStatus.choices, default=ReturnStatus.REQUESTED, db_index=True)
-    
+
     # Reverse logistics
     pickup_shipment = models.ForeignKey("shipping.Shipment", on_delete=models.SET_NULL, null=True, blank=True)
-    
+
     # Inspection
     inspection_result = models.CharField(max_length=32, choices=InspectionResult.choices, default=InspectionResult.PENDING)
     inspection_notes = models.TextField(blank=True)

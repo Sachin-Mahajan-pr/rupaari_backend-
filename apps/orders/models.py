@@ -1,8 +1,8 @@
 """Orders, OrderItems, OrderEvents, and GST Invoices for RUPAARI."""
 from django.conf import settings
 from django.db import models
-from django.utils import timezone
 from simple_history.models import HistoricalRecords
+
 from apps.core.models import BaseModel
 
 

@@ -1,6 +1,7 @@
 """Notifications admin registration with Unfold styling."""
 from django.contrib import admin
 from unfold.admin import ModelAdmin
+
 from apps.notifications.models import NotificationLog, NotificationTemplate, Subscriber
 
 

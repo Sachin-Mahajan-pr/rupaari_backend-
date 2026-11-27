@@ -3,6 +3,7 @@ Reservation expires while paying.
 Handles late payment: reclaims piece if still free, or initiates auto-refund if already taken.
 """
 import pytest
+
 from apps.inventory.models import Inventory
 from apps.inventory.services import reserve_stock
 from apps.orders.models import OrderItem, OrderStatus, PaymentStatus

@@ -1,5 +1,6 @@
 """URL patterns for authentication and accounts."""
 from django.urls import path
+
 from apps.accounts.views import (
     google_login_view,
     logout_view,

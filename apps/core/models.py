@@ -1,5 +1,6 @@
 """Core models for RUPAARI."""
 import uuid
+
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
@@ -126,29 +127,29 @@ class FeatureFlag(BaseModel):
 class SiteSettings(BaseModel):
     """Singleton site settings for configurable operational constants."""
     singleton_id = models.IntegerField(default=1, unique=True, editable=False)
-    
+
     # Policy and Operational Settings
     return_window_days = models.PositiveIntegerField(default=7, help_text="Default return window in days from delivery")
     reservation_minutes = models.PositiveIntegerField(default=15, help_text="Cart checkout stock reservation lock duration")
-    
+
     # Financial thresholds in paise (integer)
     free_shipping_threshold_paise = models.PositiveIntegerField(default=500000, help_text="Order total above which shipping is free (in paise)")
     default_shipping_fee_paise = models.PositiveIntegerField(default=25000, help_text="Standard shipping fee if threshold not met (in paise)")
     gift_wrap_fee_paise = models.PositiveIntegerField(default=20000, help_text="Gift wrap charge per item (in paise)")
     insurance_threshold_paise = models.PositiveIntegerField(default=2500000, help_text="Shipment value above which insurance is required (in paise)")
-    
+
     # Cash On Delivery
     cod_enabled = models.BooleanField(default=True, help_text="Master toggle for Cash On Delivery")
     cod_max_limit_paise = models.PositiveIntegerField(default=5000000, help_text="Maximum allowed order value for COD (in paise)")
     cod_fee_paise = models.PositiveIntegerField(default=15000, help_text="Handling fee for COD orders (in paise)")
-    
+
     # Customer Support & Compliance
     support_email = models.EmailField(default="care@rupaari.com")
     support_phone = models.CharField(max_length=32, default="+91 98400 12345")
     support_whatsapp = models.CharField(max_length=32, default="+91 98400 12345")
     grievance_officer_name = models.CharField(max_length=128, default="Grievance Officer, RUPAARI")
     grievance_officer_email = models.EmailField(default="grievance@rupaari.com")
-    
+
     class Meta:
         verbose_name = "Site Settings"
         verbose_name_plural = "Site Settings"

@@ -2,13 +2,13 @@
 import csv
 import io
 import logging
-from datetime import datetime, timedelta
-from typing import Any, Dict, List, Optional
-from django.db.models import Avg, Count, F, Q, Sum
+from typing import Any, Dict
+
+from django.db.models import F, Sum
 from django.utils import timezone
-from apps.catalog.models import Product
+
 from apps.inventory.models import Inventory
-from apps.orders.models import Order, OrderItem, OrderStatus, PaymentStatus
+from apps.orders.models import Order, OrderItem, OrderStatus
 from apps.payments.models import Payment, PaymentRecordStatus
 from apps.returns.models import ReturnRequest
 

@@ -4,7 +4,8 @@ from django.shortcuts import get_object_or_404
 from rest_framework import permissions, status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
-from apps.orders.models import Invoice, Order, OrderStatus
+
+from apps.orders.models import Order, OrderStatus
 from apps.orders.serializers import OrderDetailSerializer, OrderListSerializer
 from apps.orders.services import transition_order_status
 

@@ -2,6 +2,7 @@
 import pytest
 from rest_framework import status
 from rest_framework.test import APIClient
+
 from apps.cart.services import add_item_to_bag, get_or_create_bag
 from apps.catalog.models import Product, ProductStatus, Variant
 from apps.inventory.models import Inventory

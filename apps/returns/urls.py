@@ -1,7 +1,7 @@
 """URL patterns for returns."""
 from django.urls import path
+
 from apps.returns.views import (
-    order_return_create_view,
     return_detail_view,
     return_photos_upload_view,
 )

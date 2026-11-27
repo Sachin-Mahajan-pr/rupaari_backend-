@@ -1,7 +1,7 @@
 """Stylist Consultation models (Phase 2 - Feature Flag Protected)."""
 from django.conf import settings
 from django.db import models
-from django.utils import timezone
+
 from apps.core.models import BaseModel
 
 
@@ -35,7 +35,7 @@ class ConsultationBooking(BaseModel):
     class Meta:
         ordering = ["-preferred_slot"]
         verbose_name = "Stylist Consultation Booking"
-        verbose_name_plural = "Stylist Consultation Bookings"   
+        verbose_name_plural = "Stylist Consultation Bookings"
 
     def __str__(self):
         return f"Consultation for {self.customer_name} ({self.phone}) - {self.occasion} [{self.status}]"

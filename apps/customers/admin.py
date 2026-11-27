@@ -1,6 +1,7 @@
 """Customer admin registration with Unfold styling."""
 from django.contrib import admin
 from unfold.admin import ModelAdmin
+
 from apps.customers.models import Address, ConsentRecord, DeletionRequest, Wishlist
 
 

@@ -7,10 +7,11 @@ import json
 import logging
 import secrets
 from typing import Any, Dict, Optional
+
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
-from apps.core.exceptions import StockConflictError
+
 from apps.inventory.services import reserve_stock
 from apps.orders.models import Order, OrderStatus, PaymentStatus
 from apps.orders.services import transition_order_status
@@ -250,7 +251,7 @@ def verify_and_capture_payment(
 @transaction.atomic
 def process_razorpay_webhook_payload(payload_bytes: bytes, signature: str) -> Dict[str, Any]:
     """Verifies and processes incoming Razorpay webhooks.
-    
+
     Safe against duplicates and out-of-order events.
     """
     secret = getattr(settings, "RAZORPAY_WEBHOOK_SECRET", "dummy_webhook_secret")

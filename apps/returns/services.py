@@ -2,10 +2,10 @@
 import logging
 from datetime import timedelta
 from typing import Any, Dict, List, Optional
-from django.conf import settings
+
 from django.db import transaction
 from django.utils import timezone
-from apps.core.exceptions import OrderStateTransitionError
+
 from apps.core.models import SiteSettings
 from apps.inventory.services import restock_return
 from apps.orders.models import Order, OrderItem, OrderStatus

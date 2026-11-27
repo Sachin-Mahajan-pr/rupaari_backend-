@@ -1,6 +1,6 @@
 """Customer review service ensuring verified purchase rules and feature flag checks."""
-from typing import Any, Dict, List, Optional
-from apps.catalog.models import Product
+from typing import List, Optional
+
 from apps.core.models import FeatureFlag
 from apps.orders.models import Order, OrderStatus
 from apps.reviews.models import Review

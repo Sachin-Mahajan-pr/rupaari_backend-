@@ -1,5 +1,6 @@
 """URL patterns for Search and Suggestions."""
-from django.urls import path, re_path
+from django.urls import path
+
 from apps.search.views import search_view, suggest_view
 
 urlpatterns = [

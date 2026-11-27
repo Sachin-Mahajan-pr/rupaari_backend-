@@ -1,5 +1,6 @@
 """Contract test verifying OpenAPI 3 schema validity."""
 from pathlib import Path
+
 import pytest
 from django.conf import settings
 from drf_spectacular.generators import SchemaGenerator

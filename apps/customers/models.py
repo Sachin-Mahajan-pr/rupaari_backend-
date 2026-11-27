@@ -1,6 +1,7 @@
 """Customers models: Profile, Addresses, Wishlist, Consent, and DPDP tracking."""
 from django.conf import settings
 from django.db import models
+
 from apps.core.models import BaseModel
 
 

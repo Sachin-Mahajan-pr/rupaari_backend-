@@ -3,6 +3,7 @@ from django.contrib import admin, messages
 from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
 from unfold.admin import ModelAdmin, TabularInline
+
 from apps.orders.models import Invoice, Order, OrderEvent, OrderItem, OrderStatus
 from apps.orders.services import transition_order_status
 

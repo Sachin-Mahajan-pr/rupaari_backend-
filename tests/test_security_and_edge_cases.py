@@ -1,12 +1,14 @@
 """Regression tests for critical security and business-logic fixes."""
 from datetime import timedelta
+
 import pytest
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APIClient
+
 from apps.cart.services import add_item_to_bag, get_or_create_bag
 from apps.inventory.models import Inventory
-from apps.inventory.services import commit_sale, reserve_stock
+from apps.inventory.services import reserve_stock
 from apps.orders.models import OrderEvent, OrderItem, OrderStatus, PaymentStatus
 from apps.orders.services import transition_order_status
 from apps.returns.services import create_return_request

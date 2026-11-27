@@ -26,6 +26,9 @@ exclude = [
 select = ["E", "F", "W", "I", "B"]
 ignore = ["B008", "E501"]
 
+[tool.ruff.lint.per-file-ignores]
+"config/settings/*.py" = ["F403", "F405"]
+
 [tool.black]
 line-length = 100
 target-version = ['py311']

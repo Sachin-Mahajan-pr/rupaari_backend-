@@ -2,10 +2,12 @@
 import logging
 import secrets
 from datetime import timedelta
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
+
 from django.conf import settings
 from django.core.cache import cache
 from django.utils import timezone
+
 from apps.core.models import SiteSettings
 from apps.shipping.models import PincodeServiceability, Shipment, ShipmentEvent, ShipmentStatus
 
@@ -26,7 +28,7 @@ class MockCourierProvider(CourierProviderInterface):
         # Indian pincodes starting with 0 or 999999 are considered unserviceable in sandbox
         if pincode.startswith("0") or pincode == "999999":
             return {"serviceable": False, "cod_available": False, "days_min": 0, "days_max": 0}
-        
+
         # Metro vs non-metro delivery days simulation
         is_metro = pincode.startswith(("11", "40", "56", "60", "70", "50"))
         return {

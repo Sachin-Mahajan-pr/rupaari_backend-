@@ -1,6 +1,5 @@
 """Staff roles and permissions definition for RUPAARI."""
-from django.contrib.auth.models import Group, Permission
-from django.contrib.contenttypes.models import ContentType
+from django.contrib.auth.models import Group
 
 STAFF_ROLES = [
     "Owner",

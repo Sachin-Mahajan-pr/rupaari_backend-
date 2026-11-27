@@ -1,6 +1,7 @@
 """Reviews admin registration with Unfold styling."""
 from django.contrib import admin, messages
 from unfold.admin import ModelAdmin
+
 from apps.reviews.models import Review
 
 

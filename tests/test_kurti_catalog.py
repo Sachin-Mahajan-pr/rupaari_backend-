@@ -1,12 +1,20 @@
 """Tests for Kurti Catalog, Multi-Size Variants, and Storefront Facets."""
 import pytest
 from rest_framework import status
+
 from apps.catalog.models import (
-    Product, Variant, ProductType, ProductSize, FabricCategory,
-    NeckStyle, SleeveType, KurtiLength, ProductStatus, StockModel
+    FabricCategory,
+    KurtiLength,
+    NeckStyle,
+    Product,
+    ProductStatus,
+    ProductType,
+    SleeveType,
+    StockModel,
+    Variant,
 )
 from apps.inventory.models import Inventory
-from apps.returns.models import ReturnRequest, ReturnType, ReturnStatus
+
 
 @pytest.mark.django_db
 def test_kurti_creation_and_variant_sizing(client):
@@ -96,8 +104,9 @@ def test_auto_hex_color_mapping():
 @pytest.mark.django_db
 def test_dynamic_color_filtered_thumbnail_and_media_by_color(client):
     """Verify that filtering by color dynamically changes card thumbnail and PDP returns media_by_color."""
-    from apps.catalog.models import Media
     from django.core.files.uploadedfile import SimpleUploadedFile
+
+    from apps.catalog.models import Media
 
     saree = Product.objects.create(
         title="Kanjivaram Multi-Color Silk Saree",
@@ -112,7 +121,7 @@ def test_dynamic_color_filtered_thumbnail_and_media_by_color(client):
     dummy_img = SimpleUploadedFile("red.jpg", b"file_content", content_type="image/jpeg")
     dummy_blue = SimpleUploadedFile("blue.jpg", b"file_content", content_type="image/jpeg")
 
-    media_red = Media.objects.create(
+    Media.objects.create(
         product=saree,
         file=dummy_img,
         type="image",
@@ -121,7 +130,7 @@ def test_dynamic_color_filtered_thumbnail_and_media_by_color(client):
         sort_order=1,
         is_primary=True,
     )
-    media_blue = Media.objects.create(
+    Media.objects.create(
         product=saree,
         file=dummy_blue,
         type="image",

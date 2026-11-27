@@ -4,6 +4,7 @@ from rest_framework import status, viewsets
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+
 from apps.catalog.models import Product
 from apps.customers.models import Address, Wishlist
 from apps.customers.serializers import (
@@ -25,7 +26,7 @@ def me_profile_view(request):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data)
-    
+
     serializer = CustomerProfileSerializer(user)
     return Response(serializer.data)
 

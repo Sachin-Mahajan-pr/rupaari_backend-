@@ -2,7 +2,9 @@
 Webhook delivered twice or out of order -> idempotent no-op, stock not double deducted.
 """
 import json
+
 import pytest
+
 from apps.inventory.models import Inventory
 from apps.inventory.services import reserve_stock
 from apps.orders.models import OrderItem, OrderStatus, PaymentStatus

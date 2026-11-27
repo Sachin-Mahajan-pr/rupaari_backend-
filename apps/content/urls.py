@@ -1,5 +1,6 @@
 """URL patterns for headless Wagtail content."""
 from django.urls import path
+
 from apps.content.views import (
     home_content_view,
     journal_detail_view,

@@ -1,9 +1,10 @@
 """Shopping Bag business logic and real-time catalogue/stock revalidation."""
 import logging
 import secrets
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
+
 from django.db import transaction
-from django.utils import timezone
+
 from apps.cart.models import Bag, BagItem, BagStatus
 from apps.catalog.models import Variant
 from apps.core.exceptions import StockConflictError
@@ -142,7 +143,7 @@ def remove_coupon(bag: Bag):
 
 def revalidate_bag(bag: Bag) -> Dict[str, Any]:
     """Revalidates stock, price and live status on EVERY read; flags changes to client.
-    
+
     Adheres strictly to Cart Business Rules.
     """
     items_data = []

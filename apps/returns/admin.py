@@ -1,6 +1,7 @@
 """Returns admin registration with Unfold styling."""
 from django.contrib import admin, messages
 from unfold.admin import ModelAdmin
+
 from apps.returns.models import InspectionResult, ReturnRequest, ReturnResolution, StoreCredit
 from apps.returns.services import approve_return, inspect_and_restock_return, resolve_return
 

@@ -1,6 +1,7 @@
 """Serializers for Orders, OrderItems, OrderEvents, and Tracking."""
 from rest_framework import serializers
-from apps.orders.models import Invoice, Order, OrderEvent, OrderItem
+
+from apps.orders.models import Order, OrderEvent, OrderItem
 
 
 class OrderItemSerializer(serializers.ModelSerializer):

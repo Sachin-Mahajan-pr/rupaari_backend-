@@ -7,7 +7,8 @@ Simulates high-velocity festival drop traffic:
 - High-concurrency checkout race on limited inventory (verifying 201 Created vs 409 Stock Conflict)
 """
 import uuid
-from locust import HttpUser, task, between, tag
+
+from locust import HttpUser, between, tag, task
 
 
 class SareeShopperUser(HttpUser):
@@ -108,7 +109,7 @@ class SareeShopperUser(HttpUser):
     @tag("checkout_race")
     def race_for_checkout(self):
         """High-concurrency checkout race.
-        
+
         Requires Idempotency-Key.
         Expects HTTP 201 for the winning buyer, or HTTP 409 for competing buyers.
         """

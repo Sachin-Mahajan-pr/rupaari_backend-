@@ -1,22 +1,22 @@
 import json
+
 import pytest
-from apps.catalog.models import Product, ProductStatus, Variant
+
+from apps.core.exceptions import StockConflictError
 from apps.inventory.models import Inventory, MovementType, StockMovement
 from apps.inventory.services import (
     adjust_inventory,
     mark_as_sold_offline,
     restock_return,
-    reserve_stock,
-    release_reservation,
 )
-from apps.core.exceptions import StockConflictError
-from apps.orders.models import Order, OrderItem, OrderStatus, PaymentStatus, FulfilmentStatus
+from apps.orders.models import OrderItem, OrderStatus
 from apps.orders.services import (
     create_manual_admin_order,
-    generate_invoice_for_order as generate_gst_invoice,
-    transition_order_status,
 )
-from apps.payments.models import Payment, PaymentRecordStatus, PaymentProvider, RefundStatus
+from apps.orders.services import (
+    generate_invoice_for_order as generate_gst_invoice,
+)
+from apps.payments.models import RefundStatus
 from apps.payments.services import (
     initialize_checkout_payment,
     initiate_order_refund,
@@ -24,7 +24,7 @@ from apps.payments.services import (
 )
 from apps.payments.tasks import reconcile_payments
 from apps.returns.models import ReturnRequest, ReturnStatus
-from tests.factories import VariantFactory, OrderFactory, UserFactory
+from tests.factories import OrderFactory, UserFactory, VariantFactory
 
 
 @pytest.mark.django_db(transaction=True)
@@ -81,7 +81,7 @@ def test_inventory_services_full():
 @pytest.mark.django_db(transaction=True)
 def test_payments_services_full():
     order = OrderFactory(total=3000000, status=OrderStatus.DRAFT)
-    
+
     # 1. Initialize checkout payment
     pay_init = initialize_checkout_payment(order=order)
     assert "provider_order_id" in pay_init

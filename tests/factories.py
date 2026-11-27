@@ -1,12 +1,18 @@
 """FactoryBoy fixtures for RUPAARI models."""
 import factory
-from django.utils import timezone
+
 from apps.accounts.models import User
-from apps.catalog.models import Collection, Media, Product, ProductStatus, StockModel, Variant, ZariType
+from apps.catalog.models import (
+    Collection,
+    Product,
+    ProductStatus,
+    StockModel,
+    Variant,
+    ZariType,
+)
 from apps.customers.models import Address
 from apps.inventory.models import Inventory
-from apps.orders.models import FulfilmentStatus, Order, OrderItem, OrderStatus, PaymentStatus
-from apps.pricing.models import Coupon, CouponType
+from apps.orders.models import FulfilmentStatus, Order, OrderStatus, PaymentStatus
 
 
 class UserFactory(factory.django.DjangoModelFactory):

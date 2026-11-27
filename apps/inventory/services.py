@@ -2,10 +2,10 @@
 Implements Non-Negotiable Rule 1: High-concurrency one-of-one stock protection.
 """
 import logging
-from typing import Optional
-from django.conf import settings
+
 from django.db import transaction
 from django.db.models import F
+
 from apps.core.exceptions import StockConflictError
 from apps.inventory.models import Inventory, MovementType, StockMovement
 
@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 @transaction.atomic
 def reserve_stock(*, variant_id: str, qty: int, order, actor=None) -> None:
     """Reserves stock for an in-progress checkout under row-level lock.
-    
+
     Raises StockConflictError (HTTP 409) if on_hand - reserved < qty.
     """
     if qty <= 0:
@@ -25,7 +25,7 @@ def reserve_stock(*, variant_id: str, qty: int, order, actor=None) -> None:
     try:
         inv = Inventory.objects.select_for_update().get(variant_id=variant_id)
     except Inventory.DoesNotExist:
-        raise StockConflictError("Inventory record does not exist for this variant.")
+        raise StockConflictError("Inventory record does not exist for this variant.") from None
 
     if (inv.on_hand - inv.reserved) < qty:
         logger.warning(
@@ -192,6 +192,6 @@ def mark_as_sold_offline(*, variant_id: str, qty: int, actor, note: str) -> None
         ref_id=str(variant_id),
         actor=actor,
         note=note or "Sold offline in showroom / WhatsApp order",
-        
+
     )
 

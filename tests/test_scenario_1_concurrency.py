@@ -3,12 +3,14 @@
 Verified via concurrent threads and row-level select_for_update locking.
 """
 import concurrent.futures
+
 import pytest
 from django.db import connection
+
 from apps.core.exceptions import StockConflictError
 from apps.inventory.models import Inventory
 from apps.inventory.services import reserve_stock
-from tests.factories import InventoryFactory, OrderFactory, VariantFactory
+from tests.factories import OrderFactory, VariantFactory
 
 
 @pytest.mark.django_db(transaction=True)

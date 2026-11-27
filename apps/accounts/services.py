@@ -6,15 +6,15 @@ import hmac
 import logging
 import secrets
 import sys
-from datetime import datetime
 from typing import Any, Dict, List, Optional
+
+import phonenumbers
 from django.conf import settings
 from django.core.cache import cache
 from django.db import transaction
-from django.utils import timezone
 from rest_framework.exceptions import AuthenticationFailed, Throttled, ValidationError
 from rest_framework_simplejwt.tokens import RefreshToken
-import phonenumbers
+
 from apps.accounts.models import User, UserSession
 
 logger = logging.getLogger(__name__)
@@ -37,7 +37,7 @@ def normalize_phone(phone_input: str) -> str:
             raise ValidationError({"phone": "Invalid phone number format."})
         return phonenumbers.format_number(parsed, phonenumbers.PhoneNumberFormat.E164)
     except Exception as e:
-        raise ValidationError({"phone": f"Invalid phone number: {str(e)}"})
+        raise ValidationError({"phone": f"Invalid phone number: {str(e)}"}) from e
 
 
 def _otp_hash(phone: str, otp: str) -> str:
@@ -237,8 +237,8 @@ def authenticate_google(
                 raise AuthenticationFailed("Invalid Google ID token.")
         except AuthenticationFailed:
             raise
-        except Exception:
-            raise AuthenticationFailed("Google authentication failed.")
+        except Exception as exc:
+            raise AuthenticationFailed("Google authentication failed.") from exc
 
     user = User.objects.filter(google_id=google_id).first()
     if not user and email:
@@ -310,7 +310,10 @@ def terminate_user_session(user: User, session_id: str) -> bool:
         session.save(update_fields=["is_active"])
         # Blacklist JWT token if possible
         try:
-            from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
+            from rest_framework_simplejwt.token_blacklist.models import (
+                BlacklistedToken,
+                OutstandingToken,
+            )
             token = OutstandingToken.objects.filter(jti=session.refresh_token_jti).first()
             if token:
                 BlacklistedToken.objects.get_or_create(token=token)

@@ -1,5 +1,6 @@
 """Cookie and header based JWT authentication for RUPAARI."""
 from typing import Optional, Tuple
+
 from django.conf import settings
 from rest_framework.request import Request
 from rest_framework_simplejwt.authentication import JWTAuthentication

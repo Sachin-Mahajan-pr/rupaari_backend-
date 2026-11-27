@@ -1,6 +1,7 @@
 """Core admin registration with Unfold styling."""
 from django.contrib import admin
 from unfold.admin import ModelAdmin
+
 from apps.core.models import AuditLog, FeatureFlag, IdempotencyKey, SiteSettings
 
 

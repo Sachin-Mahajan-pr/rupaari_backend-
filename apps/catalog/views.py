@@ -1,13 +1,11 @@
 """Views for Catalogue: Products, Collections, and dynamic filter Facets."""
-from django.conf import settings
 from django.core.cache import cache
-from django.db.models import Count, Max, Min
-from django.utils.decorators import method_decorator
-from django.views.decorators.cache import cache_page
+from django.db.models import Count
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework import filters, permissions, status, viewsets
+from rest_framework import filters, permissions, viewsets
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
+
 from apps.catalog.filters import ProductFilter
 from apps.catalog.models import Collection, Product, ProductStatus
 from apps.catalog.serializers import (
@@ -32,9 +30,9 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
         qs = Product.objects.all()
         if not (self.request.user and self.request.user.is_staff):
             qs = qs.filter(status=ProductStatus.LIVE)
-        
+
         # Optimize queries to prevent N+1 queries (assertNumQueries compliance)
-        return (   
+        return (
             qs.prefetch_related(
                 "media",
                 "variants",

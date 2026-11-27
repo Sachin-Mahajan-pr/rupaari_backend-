@@ -1,6 +1,7 @@
 """Custom exceptions and DRF exception handler for RUPAARI."""
 import logging
 from typing import Any, Dict, Optional
+
 from rest_framework import status
 from rest_framework.exceptions import APIException
 from rest_framework.response import Response
@@ -59,10 +60,10 @@ def custom_exception_handler(exc: Exception, context: Dict[str, Any]) -> Optiona
                 message = str(response.data["detail"])
                 error_code = getattr(exc, "get_codes", lambda: error_code)()
                 if isinstance(error_code, str):
-                    pass                
+                    pass
                 elif isinstance(error_code, dict) and "detail" in error_code:
                     error_code = str(error_code["detail"])
-            else:   
+            else:
                 message = "Validation failed."
         elif isinstance(response.data, list):
             message = "Validation failed."

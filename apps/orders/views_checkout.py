@@ -1,11 +1,12 @@
 """Views for the Checkout Critical Path."""
 import datetime
+
 from django.shortcuts import get_object_or_404
 from rest_framework import permissions, status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
+
 from apps.cart.services import get_or_create_bag
-from apps.core.exceptions import CouponValidationError
 from apps.core.mixins import IdempotencyMixin
 from apps.core.models import SiteSettings
 from apps.orders.models import Order, OrderStatus, PaymentStatus
@@ -17,7 +18,6 @@ from apps.orders.serializers_checkout import (
 )
 from apps.orders.services import start_checkout, transition_order_status
 from apps.payments.services import initialize_checkout_payment
-from apps.shipping.services import check_delivery
 
 
 @api_view(["POST"])
@@ -133,6 +133,7 @@ def checkout_cod_otp_view(request):
     """
     import hmac
     import sys
+
     from django.conf import settings
     from django.core.cache import cache
 

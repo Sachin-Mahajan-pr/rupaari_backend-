@@ -1,10 +1,10 @@
 """Shipping and Fulfilment admin registration with Unfold styling."""
 from django.contrib import admin, messages
 from unfold.admin import ModelAdmin, TabularInline
-from apps.orders.models import Order, OrderStatus
+
+from apps.orders.models import OrderStatus
 from apps.orders.services import transition_order_status
 from apps.shipping.models import PincodeServiceability, Shipment, ShipmentEvent
-from apps.shipping.services import create_order_shipment
 
 
 class ShipmentEventInline(TabularInline):

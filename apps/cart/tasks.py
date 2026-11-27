@@ -1,8 +1,10 @@
 """Celery tasks for bag lifecycle and cleanup."""
 import logging
 from datetime import timedelta
+
 from celery import shared_task
 from django.utils import timezone
+
 from apps.cart.models import Bag, BagStatus
 
 logger = logging.getLogger(__name__)

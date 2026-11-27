@@ -1,7 +1,8 @@
 """Views for Search and Autocomplete."""
-from rest_framework import permissions, status
+from rest_framework import permissions
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
+
 from apps.catalog.serializers import ProductListSerializer
 from apps.search.services import search_service
 
@@ -22,7 +23,7 @@ def search_view(request):
     q = request.query_params.get("q", "").strip()
     user = request.user if request.user.is_authenticated else None
     ip = _get_client_ip(request)
-    
+
     results = search_service.search(query=q, user=user, ip=ip)
     serializer = ProductListSerializer(results, many=True)
     return Response({
@@ -30,7 +31,7 @@ def search_view(request):
         "count": len(results),
         "results": serializer.data,
     })
-    
+
 
 @api_view(["GET"])
 @permission_classes([permissions.AllowAny])

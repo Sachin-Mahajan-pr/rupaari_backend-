@@ -1,14 +1,15 @@
 """Idempotency mixin for DRF viewsets and API views."""
 import hashlib
-import json
+
 from rest_framework import status
 from rest_framework.response import Response
+
 from apps.core.models import IdempotencyKey
 
 
 class IdempotencyMixin:
     """Enforces and handles Idempotency-Key headers on mutating endpoints.
-    
+
     If the key exists and request_hash matches, returns the cached response.
     If the key exists with a different request_hash, raises HTTP 422 Unprocessable Entity.
     """
@@ -24,7 +25,7 @@ class IdempotencyMixin:
                     raise ValidationError({"idempotency_key": ["The Idempotency-Key header is required for this operation."]})
             self.idempotency_key = key
         else:
-            self.idempotency_key = None             
+            self.idempotency_key = None
 
     def handle_idempotent_request(self, request, view_func, *args, **kwargs):
         key = getattr(self, "idempotency_key", None)
@@ -33,7 +34,7 @@ class IdempotencyMixin:
 
         user = request.user if request.user.is_authenticated else None
         endpoint = request.path
-        
+
         # Calculate request hash
         raw_body = getattr(request, "_request", request).body
         hasher = hashlib.sha256()

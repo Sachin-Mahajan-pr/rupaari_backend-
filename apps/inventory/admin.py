@@ -1,10 +1,9 @@
 """Inventory admin registration with Unfold styling."""
 from django.contrib import admin, messages
-from django.shortcuts import redirect, render
-from django.urls import path
 from unfold.admin import ModelAdmin
+
 from apps.inventory.models import Inventory, StockMovement
-from apps.inventory.services import adjust_inventory, mark_as_sold_offline
+from apps.inventory.services import mark_as_sold_offline
 
 
 @admin.register(Inventory)

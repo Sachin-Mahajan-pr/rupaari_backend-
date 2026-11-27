@@ -2,6 +2,7 @@
 from rest_framework import permissions, status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
+
 from apps.notifications.services import subscribe_newsletter
 
 
@@ -32,7 +33,7 @@ def newsletter_subscribe_view(request):
 @permission_classes([permissions.AllowAny])
 def contact_inquiry_view(request):
     """POST /api/v1/contact"""
-    name = request.data.get("name", "")
+    request.data.get("name", "")
     phone_or_email = request.data.get("contact", "")
     message = request.data.get("message", "")
 

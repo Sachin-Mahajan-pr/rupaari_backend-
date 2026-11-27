@@ -1,5 +1,6 @@
 """Serializers for Catalog, Collections, Variants, and Media."""
 from rest_framework import serializers
+
 from apps.catalog.models import Collection, Media, Product, Variant
 
 

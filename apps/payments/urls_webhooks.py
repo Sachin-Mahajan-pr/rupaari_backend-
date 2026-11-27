@@ -1,5 +1,6 @@
 """URL patterns for inbound webhooks."""
 from django.urls import path
+
 from apps.payments.views import (
     cms_webhook_view,
     razorpay_webhook_view,

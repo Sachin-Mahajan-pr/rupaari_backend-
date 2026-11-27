@@ -3,6 +3,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from unfold.admin import ModelAdmin
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
+
 from apps.accounts.models import User, UserSession
 
 
@@ -11,7 +12,7 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
     form = UserChangeForm
     add_form = UserCreationForm
     change_password_form = AdminPasswordChangeForm
-    
+
     list_display = ["phone", "full_name", "email", "is_staff", "is_active", "phone_verified", "created_at"]
     list_filter = ["is_staff", "is_superuser", "is_active", "phone_verified", "marketing_consent"]
     search_fields = ["phone", "email", "full_name"]

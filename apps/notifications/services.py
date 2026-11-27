@@ -1,9 +1,11 @@
 """Notification delivery services and channel providers."""
 import logging
 from typing import Any, Dict, Optional
+
 from django.conf import settings
 from django.core.mail import send_mail
 from django.utils import timezone
+
 from apps.notifications.models import (
     NotificationChannel,
     NotificationEvent,
@@ -35,7 +37,7 @@ class MockWhatsAppProvider(NotificationProviderInterface):
 def send_otp_notification(phone: str, otp: str):
     """Sends OTP code via SMS with WhatsApp fallback."""
     context = {"otp": otp, "message": f"<#> {otp} is your verification code for RUPAARI. Valid for 5 minutes. Rediscover Yourself."}
-    
+
     # Try SMS first
     provider = MockSMSProvider()
     res = provider.send(recipient=phone, template=None, context=context)

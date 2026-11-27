@@ -1,8 +1,10 @@
 """Celery tasks for Orders, Reservation Expiry, and Invoices."""
 import logging
 from datetime import timedelta
+
 from celery import shared_task
 from django.utils import timezone
+
 from apps.core.models import SiteSettings
 from apps.orders.models import Order, OrderStatus
 from apps.orders.services import transition_order_status
@@ -13,7 +15,7 @@ logger = logging.getLogger(__name__)
 @shared_task(name="apps.orders.tasks.release_reservation_task", bind=True, max_retries=3)
 def release_reservation_task(self, order_id: str):
     """Delayed task executing 15 minutes after checkout start.
-    
+
     If order is still Draft/Pending Payment, transitions to EXPIRED and unlocks stock.
     """
     try:
@@ -31,15 +33,15 @@ def release_reservation_task(self, order_id: str):
         logger.warning("Order %s not found for reservation release.", order_id)
     except Exception as exc:
         logger.exception("Error releasing reservation for order %s: %s", order_id, exc)
-        raise self.retry(exc=exc, countdown=30)
- 
+        raise self.retry(exc=exc, countdown=30) from exc
+
 
 @shared_task(name="apps.orders.tasks.close_orders_after_return_window")
 def close_orders_after_return_window():
     """Nightly Beat task: transitions Delivered orders to Closed once return window elapsed."""
     site_settings = SiteSettings.get_settings()
     cutoff = timezone.now() - timedelta(days=site_settings.return_window_days)
-    
+
     delivered_orders = Order.objects.filter(
         status=OrderStatus.DELIVERED,
         updated_at__lte=cutoff,

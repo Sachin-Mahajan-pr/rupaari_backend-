@@ -2,6 +2,7 @@
 from django.contrib import admin
 from simple_history.admin import SimpleHistoryAdmin
 from unfold.admin import ModelAdmin
+
 from apps.pricing.models import Coupon, CouponRedemption
 
 

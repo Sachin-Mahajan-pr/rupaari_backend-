@@ -1,5 +1,6 @@
 """Comprehensive tests for 100% of Order State Machine transitions."""
 import pytest
+
 from apps.core.exceptions import OrderStateTransitionError
 from apps.orders.models import OrderStatus
 from apps.orders.services import ORDER_TRANSITIONS, transition_order_status

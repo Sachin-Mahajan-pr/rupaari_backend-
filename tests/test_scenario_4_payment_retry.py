@@ -2,6 +2,7 @@
 Payment fails and the customer retries with another method.
 """
 import pytest
+
 from apps.inventory.models import Inventory
 from apps.inventory.services import reserve_stock
 from apps.orders.models import OrderItem, OrderStatus, PaymentStatus

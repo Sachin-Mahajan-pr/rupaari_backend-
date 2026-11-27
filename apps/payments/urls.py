@@ -1,5 +1,6 @@
 """URL patterns for payment endpoints."""
 from django.urls import path
+
 from apps.payments.views import payment_verify_view
 
 urlpatterns = [

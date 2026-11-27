@@ -2,8 +2,8 @@
 import pytest
 from rest_framework import status
 from rest_framework.test import APIClient
-from apps.accounts.services import _otp_hash
-from apps.catalog.models import Collection, Media, Product, ProductStatus, StockModel, Variant
+
+from apps.catalog.models import Media, Product, ProductStatus, Variant
 from apps.inventory.models import Inventory
 
 
@@ -151,7 +151,8 @@ def test_bag_operations_and_delivery_check():
 def test_wagtail_headless_cms_endpoints():
     client = APIClient()
     from wagtail.models import Locale, Page, Site
-    from apps.content.models import HomePage, StoryPage, JournalIndexPage, JournalPostPage
+
+    from apps.content.models import HomePage, JournalIndexPage, JournalPostPage, StoryPage
 
     locale, _ = Locale.objects.get_or_create(language_code="en")
     root = Page.get_first_root_node()

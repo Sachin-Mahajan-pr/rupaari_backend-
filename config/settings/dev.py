@@ -1,5 +1,4 @@
 """Development settings for RUPAARI."""
-import os
 from .base import *
 
 DEBUG = True

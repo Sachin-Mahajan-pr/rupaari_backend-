@@ -1,6 +1,7 @@
 """FilterSet for product browsing."""
 import django_filters
 from django.db.models import Q
+
 from apps.catalog.models import Product, ZariType
 
 

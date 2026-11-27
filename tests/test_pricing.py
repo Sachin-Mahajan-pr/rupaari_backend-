@@ -1,8 +1,9 @@
 """Unit tests for Server-Side PriceCalculator."""
 from datetime import timedelta
+
 import pytest
 from django.utils import timezone
-from apps.core.models import SiteSettings
+
 from apps.pricing.models import Coupon, CouponType
 from apps.pricing.services import PriceCalculator
 from tests.factories import VariantFactory
@@ -55,7 +56,7 @@ def test_price_calculator_with_capped_percent_coupon():
     items = [{"variant": v, "qty": 1, "gift_wrap": False}]
 
     # 10% coupon with cap of ₹2,000 (200000 paise)
-    coupon = Coupon.objects.create(
+    Coupon.objects.create(
         code="SAVE10",
         type=CouponType.PERCENT,
         value=10,

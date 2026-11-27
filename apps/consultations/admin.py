@@ -1,6 +1,7 @@
 """Consultations admin registration with Unfold styling."""
 from django.contrib import admin
 from unfold.admin import ModelAdmin
+
 from apps.consultations.models import ConsultationBooking
 
 

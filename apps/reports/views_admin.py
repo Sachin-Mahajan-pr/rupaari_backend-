@@ -1,8 +1,10 @@
 """Custom back-office admin APIs for staff."""
 import secrets
+
 from rest_framework import permissions, status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
+
 from apps.orders.models import Order, OrderStatus
 from apps.reports.services import get_dashboard_summary
 from apps.shipping.services import create_order_shipment
@@ -56,7 +58,7 @@ def admin_signed_upload_view(request):
     Returns signed S3 upload parameters or local upload URL.
     """
     file_name = request.data.get("file_name", "saree_image.jpg")
-    content_type = request.data.get("content_type", "image/jpeg")
+    request.data.get("content_type", "image/jpeg")
 
     unique_key = f"catalog/uploads/{secrets.token_hex(8)}_{file_name}"
     # In local development or S3

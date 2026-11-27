@@ -8,9 +8,11 @@ Creates:
 - Sample orders across state machine statuses
 """
 from datetime import timedelta
+
 from django.contrib.auth.models import Group
 from django.core.management.base import BaseCommand
 from django.utils import timezone
+
 from apps.accounts.models import User
 from apps.catalog.models import (
     Collection,
@@ -20,7 +22,6 @@ from apps.catalog.models import (
     NeckStyle,
     Product,
     ProductCollection,
-    ProductSize,
     ProductStatus,
     ProductType,
     SleeveType,
@@ -31,7 +32,12 @@ from apps.catalog.models import (
 from apps.core.models import FeatureFlag, SiteSettings
 from apps.customers.models import Address
 from apps.inventory.models import Inventory
-from apps.orders.models import FulfilmentStatus, Order, OrderEvent, OrderItem, OrderStatus, PaymentStatus
+from apps.orders.models import (
+    FulfilmentStatus,
+    Order,
+    OrderStatus,
+    PaymentStatus,
+)
 from apps.orders.services import generate_invoice_for_order
 from apps.pricing.models import Coupon, CouponType
 
@@ -1069,7 +1075,15 @@ class Command(BaseCommand):
         # 7. Wagtail CMS Editorial Pages
         self.stdout.write("7. Seeding Wagtail CMS editorial pages and journal...")
         from wagtail.models import Page, Site
-        from apps.content.models import HomePage, StoryPage, CraftPage, PolicyPage, JournalIndexPage, JournalPostPage
+
+        from apps.content.models import (
+            CraftPage,
+            HomePage,
+            JournalIndexPage,
+            JournalPostPage,
+            PolicyPage,
+            StoryPage,
+        )
 
         root = Page.get_first_root_node()
         home = HomePage.objects.first()
@@ -1078,7 +1092,7 @@ class Command(BaseCommand):
             default_welcome = Page.objects.filter(slug="home").first()
             if default_welcome:
                 default_welcome.delete()
-            
+
             home = HomePage(
                 title="RUPAARI Flagship",
                 slug="home",

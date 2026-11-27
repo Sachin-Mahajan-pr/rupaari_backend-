@@ -1,7 +1,9 @@
 """Search service interface and PostgreSQL full-text/trigram implementation with Saree synonyms."""
 import logging
-from typing import Any, Dict, List, Optional
+from typing import List
+
 from django.db.models import Q
+
 from apps.catalog.models import Product, ProductStatus
 from apps.search.models import SearchQueryLog
 

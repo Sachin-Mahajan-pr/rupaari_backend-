@@ -1,5 +1,6 @@
 """Celery configuration for RUPAARI."""
 import os
+
 from celery import Celery
 from celery.schedules import crontab
 

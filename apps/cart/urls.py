@@ -1,5 +1,6 @@
 """URL patterns for Shopping Bag operations."""
 from django.urls import path
+
 from apps.cart.views import (
     bag_coupon_view,
     bag_item_add_view,

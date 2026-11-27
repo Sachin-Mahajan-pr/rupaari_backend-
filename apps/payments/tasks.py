@@ -1,7 +1,8 @@
 """Celery tasks for payment reconciliation."""
 import logging
+
 from celery import shared_task
-from django.utils import timezone
+
 from apps.payments.models import Payment, PaymentRecordStatus
 
 logger = logging.getLogger(__name__)

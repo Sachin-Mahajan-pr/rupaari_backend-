@@ -2,7 +2,9 @@
 Payment succeeds but browser closes before redirect -> webhook still confirms order.
 """
 import json
+
 import pytest
+
 from apps.inventory.models import Inventory
 from apps.inventory.services import reserve_stock
 from apps.orders.models import OrderItem, OrderStatus, PaymentStatus
@@ -18,7 +20,7 @@ def test_payment_succeeds_browser_closes_webhook_confirms():
     inv = Inventory.objects.create(variant=variant, on_hand=1, reserved=0)
     order = OrderFactory(total=3500000, status=OrderStatus.PENDING_PAYMENT, payment_status=PaymentStatus.UNPAID)
     OrderItem.objects.create(order=order, variant=variant, sku=variant.sku, qty=1, unit_price=3500000)
-    
+
     reserve_stock(variant_id=str(variant.id), qty=1, order=order)
     inv.refresh_from_db()
     assert inv.reserved == 1

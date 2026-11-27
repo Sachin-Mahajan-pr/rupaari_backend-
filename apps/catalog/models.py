@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.text import slugify
 from simple_history.models import HistoricalRecords
+
 from apps.core.models import BaseModel
 
 
@@ -14,7 +15,7 @@ class Collection(BaseModel):
     hero_media = models.ImageField(upload_to="collections/", blank=True, null=True)
     sort_order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
-    
+
     # SEO
     seo_title = models.CharField(max_length=255, blank=True)
     seo_description = models.TextField(blank=True)
@@ -284,7 +285,7 @@ class Product(BaseModel):
             elif self.product_type == ProductType.KURTI:
                 if not self.fabric and not self.fabric_category:
                     raise ValidationError({"fabric": "Live kurtis must specify fabric or fabric category."})
-            
+
             # Check variants and price
             if self.pk:
                 variants = self.variants.all()

@@ -1,8 +1,9 @@
 """Celery tasks for shipping and tracking sync."""
 import logging
+
 from celery import shared_task
-from django.utils import timezone
-from apps.shipping.models import PincodeServiceability, Shipment, ShipmentStatus
+
+from apps.shipping.models import Shipment, ShipmentStatus
 
 logger = logging.getLogger(__name__)
 

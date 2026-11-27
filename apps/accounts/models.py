@@ -1,8 +1,7 @@
 """Accounts models for RUPAARI."""
-import uuid
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
-from django.utils import timezone
+
 from apps.core.models import BaseModel
 
 
@@ -46,7 +45,7 @@ class UserManager(BaseUserManager):
 
 class User(AbstractBaseUser, PermissionsMixin, BaseModel):
     """Custom User model with phone as primary login identity.
-    
+
     Adheres to Non-Negotiable Rule 3.
     """
     phone = models.CharField(
@@ -60,10 +59,10 @@ class User(AbstractBaseUser, PermissionsMixin, BaseModel):
     full_name = models.CharField(max_length=255, blank=True)
     password = models.CharField(max_length=128, null=True, blank=True)
     google_id = models.CharField(max_length=255, unique=True, null=True, blank=True)
-    
+
     is_staff = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
-    
+
     marketing_consent = models.BooleanField(default=False)
     consent_at = models.DateTimeField(null=True, blank=True)
 

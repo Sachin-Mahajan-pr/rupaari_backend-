@@ -1,10 +1,10 @@
 """Master v1 API router for RUPAARI."""
-from django.urls import include, path, re_path
+from django.urls import include, path
 
 urlpatterns = [
     # Authentication & Accounts
     path("auth/", include("apps.accounts.urls")),
-    
+
     # Customer Profile, Addresses, Wishlist, DPDP
     path("me/", include("apps.customers.urls")),
 

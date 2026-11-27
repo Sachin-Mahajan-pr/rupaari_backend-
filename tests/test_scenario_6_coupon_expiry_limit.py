@@ -2,8 +2,10 @@
 Coupon expires or hits its limit during checkout.
 """
 from datetime import timedelta
+
 import pytest
 from django.utils import timezone
+
 from apps.core.exceptions import CouponValidationError
 from apps.pricing.models import Coupon, CouponRedemption, CouponType
 from apps.pricing.services import PriceCalculator
@@ -13,7 +15,7 @@ from tests.factories import UserFactory
 @pytest.mark.django_db
 def test_coupon_expires_during_checkout():
     # Coupon whose validity period ended
-    coupon = Coupon.objects.create(
+    Coupon.objects.create(
         code="EXPIRED50",
         type=CouponType.PERCENT,
         value=10,
@@ -29,7 +31,7 @@ def test_coupon_expires_during_checkout():
 
 @pytest.mark.django_db
 def test_coupon_hits_global_limit():
-    coupon = Coupon.objects.create(
+    Coupon.objects.create(
         code="LIMITED10",
         type=CouponType.PERCENT,
         value=10,

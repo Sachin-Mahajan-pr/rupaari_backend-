@@ -1,5 +1,6 @@
 """Serializers for customer profile, addresses, and wishlist."""
 from rest_framework import serializers
+
 from apps.accounts.models import User
 from apps.customers.models import Address, DeletionRequest, Wishlist
 

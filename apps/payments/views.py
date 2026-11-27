@@ -3,6 +3,7 @@ from django.shortcuts import get_object_or_404
 from rest_framework import permissions, status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
+
 from apps.core.mixins import IdempotencyMixin
 from apps.orders.models import Order
 from apps.payments.services import (
@@ -69,7 +70,9 @@ def razorpay_webhook_view(request):
 def shipping_webhook_view(request):
     """POST /api/v1/webhooks/shipping"""
     import hmac
+
     from django.conf import settings
+
     from apps.core.exceptions import OrderStateTransitionError
 
     # Verify webhook token in production if configured
@@ -84,8 +87,8 @@ def shipping_webhook_view(request):
     current_status = (request.data.get("current_status") or "").lower()
 
     if awb:
-        from apps.shipping.models import Shipment
         from apps.orders.services import transition_order_status
+        from apps.shipping.models import Shipment
         shipment = Shipment.objects.filter(awb=awb).select_related("order").first()
         if shipment:
             order = shipment.order

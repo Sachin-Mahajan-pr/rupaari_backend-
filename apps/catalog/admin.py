@@ -5,6 +5,7 @@ from import_export import resources
 from import_export.admin import ImportExportModelAdmin
 from simple_history.admin import SimpleHistoryAdmin
 from unfold.admin import ModelAdmin, TabularInline
+
 from apps.catalog.models import Collection, Media, Product, ProductCollection, Variant
 from apps.inventory.models import Inventory
 
@@ -44,7 +45,7 @@ class CollectionAdmin(ModelAdmin):
         return obj.products.count()
     product_count.short_description = "Sarees"
 
-        
+
 @admin.register(Product)
 class ProductAdmin(SimpleHistoryAdmin, ModelAdmin):
     list_display = ["title", "product_type", "weave", "region", "status", "stock_model", "price_range_display", "weight_g", "image_thumbnail", "created_at"]

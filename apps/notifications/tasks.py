@@ -1,10 +1,12 @@
 """Celery tasks for notifications and abandoned cart reminders."""
 import logging
 from datetime import timedelta
+
 from celery import shared_task
 from django.utils import timezone
+
 from apps.cart.models import Bag, BagStatus
-from apps.notifications.models import NotificationChannel, NotificationEvent, Subscriber
+from apps.notifications.models import NotificationChannel, NotificationEvent
 from apps.notifications.services import send_notification
 
 logger = logging.getLogger(__name__)

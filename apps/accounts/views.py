@@ -6,7 +6,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
-from apps.accounts.models import User
+
 from apps.accounts.serializers import (
     GoogleAuthSerializer,
     OTPRequestSerializer,
@@ -56,7 +56,7 @@ def _set_jwt_cookies(response: Response, access_token: str, refresh_token: str) 
         **cookie_kwargs,
     )
     return response
-         
+
 
 @api_view(["POST"])
 @permission_classes([AllowAny])

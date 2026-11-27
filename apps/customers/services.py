@@ -1,7 +1,9 @@
 """Customer business logic: Addresses, Wishlist, Consent, and DPDP compliance."""
 import logging
 from typing import Any, Dict
+
 from django.utils import timezone
+
 from apps.accounts.models import User
 from apps.customers.models import Address, ConsentRecord, DeletionRequest, Wishlist
 

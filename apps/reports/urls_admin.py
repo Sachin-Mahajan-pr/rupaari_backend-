@@ -1,5 +1,6 @@
 """URL patterns for back-office admin custom endpoints."""
 from django.urls import path
+
 from apps.reports.views_admin import (
     admin_bulk_shipments_view,
     admin_dashboard_view,

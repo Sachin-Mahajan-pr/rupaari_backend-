@@ -1,5 +1,6 @@
 """Core views: health check, site settings, and error test endpoints."""
 import logging
+
 from django.core.cache import cache
 from django.db import connection
 from django.utils import timezone
